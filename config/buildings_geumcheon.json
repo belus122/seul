@@ -1,0 +1,1094 @@
+{
+  "district": {
+    "name": "금천구",
+    "name_en": "Geumcheon-gu",
+    "osm_relation": 2414776,
+    "sigungu_code": "11545",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district geumcheon."
+  },
+  "id_prefix": "GC",
+  "paths": {
+    "data": "data/buildings_geumcheon",
+    "out": "output/buildings_geumcheon",
+    "docs": "docs/buildings/geumcheon",
+    "overrides": "config/building_overrides_geumcheon.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '금천'이 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "80000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "금천"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_geumcheon.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 금천구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4300,126.8680,37.4900,126.9330];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/geumcheon_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 금천구 안 (SGIS 경계와 대조용)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602414776)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/geumcheon_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장·산업지 포함)·공원·주차장·수목 도형, 금천구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4300,126.8680,37.4900,126.9330];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course|stadium|sports_centre)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];way[\"amenity\"=\"marketplace\"];);out geom;",
+      "file": "data/raw/buildings/osm/geumcheon_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_rail",
+      "kind": "overpass",
+      "title": "OpenStreetMap 철도 선로·승강장·역사 구역·교량 도형, 금천구 경계 상자 (경부선·수도권 전철 1호선·7호선·신안산선 공사 구간의 근거)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4300,126.8680,37.4900,126.9330];(way[\"railway\"~\"^(rail|light_rail|subway|platform|turntable|construction)$\"];relation[\"railway\"=\"platform\"];way[\"public_transport\"=\"platform\"][\"train\"=\"yes\"];way[\"landuse\"=\"railway\"];relation[\"landuse\"=\"railway\"];node[\"railway\"~\"^(station|halt|subway_entrance)$\"];);out geom;",
+      "file": "data/raw/buildings/osm/geumcheon_rail.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_context",
+      "kind": "overpass",
+      "title": "OpenStreetMap 하천·교량·등산로·사찰·유적·문화재 안내·가로 시설물(정류장·신호등·횡단보도·지하철 출입구), 금천구 경계 상자 (안양천, 호암산, 호압사, 호암산성, 시흥동 역사문화길의 근거)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4300,126.8680,37.4900,126.9330];(way[\"waterway\"];relation[\"waterway\"];way[\"natural\"=\"water\"];relation[\"natural\"=\"water\"];way[\"bridge\"][\"highway\"];way[\"man_made\"=\"bridge\"];way[\"highway\"~\"^(path|footway|steps|cycleway|pedestrian|track)$\"];nwr[\"historic\"];nwr[\"tourism\"~\"^(attraction|information|viewpoint|museum|artwork)$\"];nwr[\"amenity\"=\"place_of_worship\"];nwr[\"religion\"=\"buddhist\"];node[\"natural\"~\"^(peak|spring|rock|tree)$\"];way[\"natural\"~\"^(cliff|bare_rock|ridge)$\"];way[\"barrier\"~\"^(wall|city_wall|retaining_wall|fence)$\"];node[\"highway\"~\"^(bus_stop|traffic_signals|crossing|street_lamp)$\"];node[\"railway\"=\"subway_entrance\"];node[\"power\"~\"^(pole|tower)$\"];way[\"power\"=\"line\"];way[\"barrier\"=\"noise_barrier\"];nwr[\"leisure\"~\"^(park|pitch|track|fitness_station|sports_centre|playground)$\"];);out geom;",
+      "file": "data/raw/buildings/osm/geumcheon_context.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_geumcheon.csv",
+    "encoding": "cp949",
+    "errors": "replace"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/geumcheon_buildings.json",
+    "min_area_m2": 12.0,
+    "building_relations": true,
+    "duplicate_parts": true,
+    "inner_volumes": true,
+    "note": "Same OSM rules as 용산구·구로구 (building relations, duplicate parts, inner volumes: sbg/podium.py)."
+  },
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": [
+      "address_group",
+      "interpolated"
+    ],
+    "max_slenderness": 5.0,
+    "note": "Same rules as 종로구·용산구·구로구 (sbg/consistency.py)."
+  },
+  "dongs": {
+    "file": "data/buildings_geumcheon/dongs_sgis.json",
+    "rename": {},
+    "source_file": "data/raw/buildings/admdong/HangJeongDong_ver20261001.geojson",
+    "note": "통계청 SGIS 행정동 경계를 가공한 vuski/admdongkor ver20261001(CC BY 4.0, 원자료 공공누리 제1유형)에서 금천구 10개 행정동을 꺼내 쓴다: python -I scripts/prepare_geumcheon_dongs.py. 이름은 행정안전부 행정기관 명칭(독산제1동, 시흥제1동 등). OSM admin_level=8 경계(osm_dongs)는 대조용."
+  },
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "unknown_floors": true,
+    "note": "Seoul's 2018 building inventory, shared with 서초구. 금천구는 조사 행의 69 %(28,134행 중 19,419행)에 층수가 없다. unknown_floors: 층수가 없는 40 ㎡ 이상 조사 건물도 추정 사각형으로 세우고, 층수는 건축물대장 대조 또는 주변 건물 중앙값(floors_source = register / neighbours / default)으로 채운다 (sbg/extra.py)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/geumcheon_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구. keep_clear [E, N, 반지름]: 한우물, 석구상, 호암산성 표지, 호압사 마당, 시흥동 은행나무, 순흥안씨 묘역 봉분 자리에는 일반 식재를 하지 않는다(장면 레이어가 그 자리에 유적 모형을 세운다).",
+    "keep_clear": [
+      [
+        193138,
+        538545,
+        17
+      ],
+      [
+        193223,
+        538560,
+        6
+      ],
+      [
+        193199,
+        538507,
+        7
+      ],
+      [
+        193412,
+        539231,
+        20
+      ],
+      [
+        191882,
+        539096,
+        11
+      ],
+      [
+        191935,
+        539922,
+        22
+      ]
+    ]
+  },
+  "heritage_exclusion": {
+    "min_overlap": 0.3,
+    "site_rule": "centroid",
+    "note": "유산 레이어(output/heritage)가 세운 유적(호압사 등)이 있으면 그 자리 건물은 건물 레이어에서 뺀다 (sbg/heritage_link.py)."
+  },
+  "knowledge_industry": {
+    "detail_contains": [
+      "지식산업센터",
+      "아파트형공장",
+      "아파트형 공장"
+    ],
+    "min_floors": 6,
+    "note": "건축물대장 주용도 '공장'인 지식산업센터·아파트형공장(G밸리 2·3단지)은 공장이 아니라 다층 업무 건물이다. 기타용도에 위 낱말이 있거나 지상 6층 이상인 '공장'은 업무시설(12층 이상은 고층 업무시설)로 분류한다(sbg/classify.py, 구로구와 같은 규칙). 5층 이하 '공장'은 기존 제조업 건물로 남는다. 대장 용도 글자는 그대로 남는다."
+  },
+  "sites": {
+    "gvalley_station": {
+      "title": "가산디지털단지역·G밸리 2단지 (역세권 상업·아울렛·지식산업센터)",
+      "bounds": [
+        189500,
+        541500,
+        190500,
+        542500
+      ]
+    },
+    "gvalley3": {
+      "title": "G밸리 3단지 (대형 지식산업센터·기업 사옥·물류)",
+      "bounds": [
+        189000,
+        542000,
+        190000,
+        543000
+      ]
+    },
+    "gvalley_south": {
+      "title": "G밸리 남측 (대륭테크노타운·LG전자 R&D·기존 공장)",
+      "bounds": [
+        189500,
+        540500,
+        190500,
+        541500
+      ]
+    },
+    "doksan_station": {
+      "title": "독산역·독산1동 (역세권·산업·주상복합 혼합)",
+      "bounds": [
+        190000,
+        540000,
+        191000,
+        541500
+      ]
+    },
+    "office": {
+      "title": "금천구청·금나래아트홀·금나래중앙공원·금천구청역",
+      "bounds": [
+        190500,
+        539500,
+        191000,
+        540000
+      ]
+    },
+    "doksan_res": {
+      "title": "독산동 주거지 (다세대·연립·골목·남문시장)",
+      "bounds": [
+        191000,
+        541000,
+        192000,
+        542000
+      ]
+    },
+    "siheung": {
+      "title": "시흥사거리·시흥동 주거지 (역사문화길·은행나무·시장)",
+      "bounds": [
+        191000,
+        538500,
+        192500,
+        539500
+      ]
+    },
+    "yutong": {
+      "title": "시흥유통상가·시흥산업용재유통센터",
+      "bounds": [
+        191000,
+        537000,
+        192000,
+        538500
+      ]
+    },
+    "hoapsa": {
+      "title": "호압사·호암산 (전통사찰·산지)",
+      "bounds": [
+        193000,
+        539000,
+        193500,
+        539500
+      ]
+    },
+    "hoamsanseong": {
+      "title": "서울 호암산성·한우물·불영암",
+      "bounds": [
+        193000,
+        538500,
+        193500,
+        539000
+      ]
+    },
+    "anyangcheon": {
+      "title": "안양천·금천한내·서부간선도로·경부선 (하천·철도 경계)",
+      "bounds": [
+        189000,
+        539000,
+        190500,
+        540500
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "gvalley_kic",
+      "title": "G밸리 지식산업센터 (유형 전용 생성기)",
+      "rule": true,
+      "model": "kic",
+      "class": "A",
+      "where": {
+        "categories": [
+          "office",
+          "office_tower"
+        ],
+        "usage_contains": [
+          "공장",
+          "지식산업",
+          "아파트형"
+        ],
+        "min_floors": 5
+      },
+      "name_contains": [
+        "테크노타운",
+        "포스트타워",
+        "하이엔드타워",
+        "라이온스밸리",
+        "SK V1",
+        "테라타워",
+        "IT캐슬",
+        "지식산업센터",
+        "퍼블릭가산 A",
+        "퍼블릭가산 B",
+        "벤처타워",
+        "스타타워",
+        "비즈타워",
+        "디지털타워",
+        "IT타워",
+        "테크노타워",
+        "원앤원타워",
+        "리더스타워",
+        "드림타워",
+        "STX",
+        "SJ테크노빌",
+        "KS타워",
+        "A1타워",
+        "K1타워",
+        "골드타워",
+        "한솔타워",
+        "비즈포레",
+        "가산포휴",
+        "가산타워",
+        "프리미어타워",
+        "미래타워",
+        "모비우스",
+        "우림",
+        "RSM",
+        "YS타워",
+        "와이즈타워",
+        "잔카",
+        "아이에스비즈",
+        "태세라",
+        "파트너스타워",
+        "해링턴타워"
+      ],
+      "min_area_m2": 700,
+      "reference": {
+        "data": "대상: 건축물대장 주용도가 '공장'이면서 지상 5층 이상인 건물(지식산업센터·아파트형공장, knowledge_industry 규칙으로 업무시설 분류)과 이름으로 확인되는 지식산업센터. 위치·외곽·층수·높이·사용승인 연도는 자료값(OSM·CLSM 외곽, 건축물대장). 세대 구분(2006년 이전 알루미늄 패널, 2006~2014 혼합, 2015 이후 커튼월)은 사용승인 연도에 따른다. G밸리 지식산업센터의 일반적 구성(저층부 지원시설·하역장·차량 진출입구, 상부 반복 모듈 입면, 옥상 설비)은 한국산업단지공단 서울디지털국가산업단지 소개와 공개 사진에서 확인되는 유형 특징",
+        "estimates": "저층부 층수(1~3층), 상부 후퇴 폭, 입면 종류와 색(건물 ID로 정한 무작위 선택), 로비·상가·하역장을 어느 면에 둘지(도로 모형에서 가장 가까운 면을 정면으로 봄), 캐노피·냉각탑 위치. 실제 입면의 재현이 아니다"
+      }
+    },
+    {
+      "key": "old_factory",
+      "title": "기존 제조업 건물·창고 (유형 전용 생성기)",
+      "rule": true,
+      "model": "factory",
+      "class": "B",
+      "where": {
+        "categories": [
+          "industrial"
+        ],
+        "max_floors": 5,
+        "min_area_m2": 100
+      },
+      "reference": {
+        "data": "대상: 건축물대장 주용도 공장·창고시설인 5층 이하 건물(산업 분류). 위치·외곽·층수·높이·지붕 기록(대장의 지붕 구조)은 자료값",
+        "estimates": "금속 골강판 외벽, 도로 쪽 셔터 위치, 박공·연속 박공 지붕의 경사와 용마루 방향(외곽의 긴 변), 환기구·물탱크, 모든 색. 건물마다의 실제 외관은 확인하지 않았다"
+      }
+    },
+    {
+      "key": "geumcheon_office",
+      "title": "금천구청 본관",
+      "osm": [
+        "way/385824308"
+      ],
+      "model": "civic",
+      "category": "public",
+      "class": "A",
+      "rename": true,
+      "tint": [
+        0.52,
+        0.66,
+        0.74
+      ],
+      "reference": {
+        "data": "외곽 OSM way/385824308 (1,715 ㎡, 75.6 × 24.3 m). 건축물대장: 시흥동 1020, 업무시설, 지상 12층, 높이 59.6 m, 철골철근콘크리트구조, 2008년 사용승인. 12층에 대강당·구내식당과 옥상 하늘공원, 지하 2층에 주차장·금나래아트홀 공연장(금천구청 청사 안내 geumcheon.go.kr/portal/contents.do?key=305). 종합청사는 본관·구의회·보건소·금나래아트홀로 이뤄진다(OSM 도형 네 동)",
+        "estimates": "유리 커튼월과 패널 면의 구분(좁은 면을 코어로 봄), 저층 로비, 옥상 정원의 배치·퍼걸러, 설비 코어 위치, 출입 캐노피 위치(도로 모형에서 가까운 면), 모든 색. 실제 입면 사진과 대조하지 못했다"
+      }
+    },
+    {
+      "key": "geumnarae_arthall",
+      "title": "금나래아트홀",
+      "osm": [
+        "way/385824309"
+      ],
+      "model": "arts_hall",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "height": 14.0,
+      "height_source": "landmark_estimate",
+      "floors": 2,
+      "floors_source": "landmark_reference",
+      "tint": [
+        0.78,
+        0.76,
+        0.72
+      ],
+      "reference": {
+        "data": "외곽 OSM way/385824309 (1,052 ㎡, 73.5 × 15.8 m, amenity=theatre). 금천구청 종합청사 안의 다목적 공연장, 지상 2층·지하 2층, 객석 약 552석, 전시 갤러리(관광 안내 자료: 한국관광공사 계열 시설 정보). 공연장은 지하 2층에 있다(금천구청 청사 안내)",
+        "estimates": "높이 14 m, 유리 로비(앞쪽 28 %)와 닫힌 객석부, 무대 상부 탑(뒤쪽 30 %, +6 m)의 구분과 크기, 색. 건축물대장에 이 동의 행이 따로 이어지지 않아 높이는 추정이다"
+      }
+    },
+    {
+      "key": "geumcheon_council",
+      "title": "금천구의회",
+      "osm": [
+        "way/496108943"
+      ],
+      "class": "C",
+      "category": "public",
+      "style": "public",
+      "rename": true,
+      "tint": [
+        0.8,
+        0.79,
+        0.76
+      ]
+    },
+    {
+      "key": "geumcheon_health",
+      "title": "금천구보건소",
+      "osm": [
+        "way/496108940"
+      ],
+      "class": "C",
+      "category": "public",
+      "style": "hospital",
+      "rename": true,
+      "tint": [
+        0.86,
+        0.86,
+        0.84
+      ]
+    },
+    {
+      "key": "seoseoul_museum",
+      "title": "서울시립 서서울미술관",
+      "osm": [
+        "way/1414215527"
+      ],
+      "class": "C",
+      "category": "cultural",
+      "style": "cultural",
+      "rename": true,
+      "tint": [
+        0.84,
+        0.83,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM way/1414215527 (금나래중앙공원 안, tourism=gallery, operator 서울시립미술관). 건축물대장: 문화및집회시설(전시장), 지상 1층·높이 3.8 m, 2025년 사용승인",
+        "estimates": "입면·색. 공원 아래로 낮게 깔린 건물이라는 점만 대장 값(지상 1층)으로 반영"
+      }
+    },
+    {
+      "key": "geumnarae_sports",
+      "title": "금나래문화체육센터",
+      "osm": [
+        "way/885736805"
+      ],
+      "class": "C",
+      "category": "cultural",
+      "style": "cultural",
+      "rename": true,
+      "tint": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "key": "gumin_sports",
+      "title": "금천구민문화체육센터",
+      "osm": [
+        "way/1138365072"
+      ],
+      "class": "C",
+      "category": "cultural",
+      "style": "cultural",
+      "rename": true,
+      "tint": [
+        0.82,
+        0.78,
+        0.72
+      ]
+    },
+    {
+      "key": "hoapsa_yaksajeon",
+      "title": "호압사 약사전 (추정 배정)",
+      "osm": [
+        "way/1140665435"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 7.4,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "paljak",
+        "dapo": true,
+        "role": "hall",
+        "front": [
+          0,
+          -1
+        ]
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/1140665435 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "경내에서 가장 큰 동서 방향 전각(16.7 × 10 m)을 주불전 약사전으로 본 것은 배치·규모에 따른 추정이다. 팔작지붕·다포. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_samseonggak",
+      "title": "호압사 삼성각 (추정 배정)",
+      "osm": [
+        "way/469885579"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 7.5,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "matbae",
+        "role": "hall",
+        "front": [
+          -1,
+          0
+        ]
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/469885579 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "주불전 동쪽 위의 작은 정방형 전각(9.9 × 8.9 m)을 삼성각으로 본 것은 추정이다. 맞배지붕. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_beomjonggak",
+      "title": "호압사 범종각 (추정 배정)",
+      "osm": [
+        "way/1150123025"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 6.1,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "paljak",
+        "pavilion": true,
+        "role": "hall"
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/1150123025 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "마당 남쪽의 작은 전각(8.9 × 6 m)을 범종각으로 본 것은 추정이다. 사방이 트인 누각 형식. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_simgeomdang",
+      "title": "호압사 심검당 (추정 배정)",
+      "osm": [
+        "way/1140665434"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 7.6,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "paljak",
+        "role": "house",
+        "front": [
+          1,
+          0
+        ]
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/1140665434 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "마당 서쪽의 남북 방향 건물(19.1 × 11.7 m)을 심검당으로 본 것은 추정이다. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_jeokmukdang",
+      "title": "호압사 적묵당 (추정 배정)",
+      "osm": [
+        "way/1140665433"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 7.0,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "matbae",
+        "role": "house",
+        "front": [
+          1,
+          0
+        ]
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/1140665433 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "심검당 서쪽에 붙은 건물(17.5 × 8.7 m)을 적묵당으로 본 것은 추정이다. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_office",
+      "title": "호압사 종무소·요사 (추정 배정)",
+      "osm": [
+        "way/1140665432"
+      ],
+      "model": "temple",
+      "category": "religious",
+      "class": "A",
+      "rename": true,
+      "height": 6.7,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "spec": {
+        "roof": "matbae",
+        "role": "house",
+        "front": [
+          0,
+          -1
+        ]
+      },
+      "reference": {
+        "data": "위치·외곽은 OSM way/1140665432 (OSM에는 '호암사'로 적혀 있으나 위치는 호압사 경내: 금천구 호암로 278). 호압사는 금천구 유일의 전통사찰로 1393년(태조 2) 무학대사 창건으로 전한다(금천구청 geumcheon.go.kr 문화유산 소개; 한국민족문화대백과는 1407년 왕명 창건으로 적는다). 현존 당우는 약사전·삼성각·범종각·심검당·적묵당(한국민족문화대백과 '호압사')",
+        "estimates": "진입부의 동서 방향 건물(15.9 × 6.5 m)을 종무소·요사로 본 것은 추정이다. 지붕 형식·공포 형식·칸 수·기단·처마는 목조 엔진의 규칙과 설정값(추정)이고, 높이는 모형의 용마루 높이다. 도면·실측 자료는 쓰지 못했다"
+      }
+    },
+    {
+      "key": "hoapsa_toilet",
+      "title": "호압사 화장실",
+      "osm": [
+        "way/1140665431"
+      ],
+      "class": "C",
+      "category": "public",
+      "style": "house_stucco",
+      "rename": true,
+      "tint": [
+        0.84,
+        0.8,
+        0.72
+      ],
+      "reference": {
+        "data": "OSM way/1140665431 (amenity=toilets): 사찰 전각이 아니어서 한옥 모형을 쓰지 않았다",
+        "estimates": "입면·색"
+      }
+    },
+    {
+      "key": "bulyeongam",
+      "title": "불영암 (호암산성 한우물 옆 암자)",
+      "osm": [
+        "way/652934807"
+      ],
+      "class": "C",
+      "category": "religious",
+      "style": "religious",
+      "rename": true,
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ]
+    },
+    {
+      "key": "gasan_station",
+      "title": "가산디지털단지역 (1호선 역사)",
+      "osm": [
+        "way/314952423"
+      ],
+      "class": "B",
+      "category": "public",
+      "style": "shop_panel",
+      "rename": true,
+      "tint": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM way/314952423. 수도권 전철 1호선(경부선)·7호선 환승역. 승강장·선로는 금천구 장면 레이어(output/scene_geumcheon)가 OSM 승강장 도형으로 따로 세운다",
+        "estimates": "입면·색"
+      }
+    },
+    {
+      "key": "doksan_station",
+      "title": "독산역 (1호선 역사)",
+      "osm": [
+        "way/315014334"
+      ],
+      "class": "B",
+      "category": "public",
+      "style": "shop_panel",
+      "rename": true,
+      "tint": [
+        0.78,
+        0.8,
+        0.82
+      ],
+      "height": 8.0,
+      "height_source": "landmark_estimate",
+      "floors": 2,
+      "floors_source": "register",
+      "reference": {
+        "data": "외곽 OSM way/315014334 (building=train_station, layer=1: 선로 위 역사). 건축물대장 지상 2층. 대장 높이 17.9 m는 도로 모형의 고가(상판 19.8 m)와 겹쳐(validate_buildings deck_conflict) 쓰지 않았다",
+        "estimates": "높이 8 m(2층), 입면·색. 선로 위에 걸친 역사의 하부 구조는 만들지 않았다"
+      }
+    },
+    {
+      "key": "geumcheon_office_station",
+      "title": "금천구청역 (1호선 역사)",
+      "osm": [
+        "way/315014332"
+      ],
+      "class": "B",
+      "category": "public",
+      "style": "shop_panel",
+      "rename": true,
+      "tint": [
+        0.82,
+        0.8,
+        0.76
+      ]
+    },
+    {
+      "key": "hyundai_outlet",
+      "title": "현대시티아울렛 가산점",
+      "osm": [
+        "way/384018499"
+      ],
+      "class": "B",
+      "category": "retail",
+      "style": "shop_glass",
+      "rename": true,
+      "tint": [
+        0.46,
+        0.5,
+        0.54
+      ],
+      "reference": {
+        "data": "외곽 OSM way/384018499, 건축물대장 지상 20층·91 m, 2013년 사용승인 (옛 하이힐아울렛, 2014년 현대아울렛 가산점으로 개점 후 현대시티아울렛으로 개칭)",
+        "estimates": "입면·색"
+      }
+    },
+    {
+      "key": "mario_1",
+      "title": "마리오아울렛 1관",
+      "osm": [
+        "relation/9038706"
+      ],
+      "class": "B",
+      "category": "retail",
+      "style": "retail_box",
+      "rename": true,
+      "tint": [
+        0.72,
+        0.4,
+        0.32
+      ]
+    },
+    {
+      "key": "mario_2",
+      "title": "마리오아울렛 2관",
+      "osm": [
+        "way/313260160"
+      ],
+      "class": "B",
+      "category": "retail",
+      "style": "shop_glass",
+      "rename": true,
+      "tint": [
+        0.62,
+        0.44,
+        0.38
+      ]
+    },
+    {
+      "key": "mario_3",
+      "title": "마리오아울렛 3관",
+      "osm": [
+        "way/384018492"
+      ],
+      "class": "B",
+      "category": "retail",
+      "style": "shop_glass",
+      "rename": true,
+      "tint": [
+        0.52,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "key": "w_mall",
+      "title": "W몰",
+      "osm": [
+        "way/468579571"
+      ],
+      "class": "B",
+      "category": "retail",
+      "style": "retail_box",
+      "rename": true,
+      "tint": [
+        0.34,
+        0.34,
+        0.36
+      ]
+    },
+    {
+      "key": "lotte_tower960",
+      "title": "롯데캐슬 골드파크 타워960",
+      "osm": [
+        "way/814047892"
+      ],
+      "class": "C",
+      "style": "tower_glass_dark",
+      "tint": [
+        0.44,
+        0.48,
+        0.52
+      ]
+    },
+    {
+      "key": "daesung_dpolis_a",
+      "title": "대성디폴리스 A동",
+      "osm": [
+        "way/840259335"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.52,
+        0.62,
+        0.72
+      ]
+    },
+    {
+      "key": "daesung_dpolis_b",
+      "title": "대성디폴리스 B동",
+      "osm": [
+        "way/840259336"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.6,
+        0.7
+      ]
+    },
+    {
+      "key": "lg_rnd",
+      "title": "LG전자 가산 R&D캠퍼스",
+      "osm": [
+        "way/1388026676",
+        "way/1388026678"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "style": "tower_band",
+      "tint": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "key": "public_gasan_c",
+      "title": "퍼블릭가산 C동 (기숙사)",
+      "osm": [
+        "way/1413213977"
+      ],
+      "class": "C",
+      "category": "officetel",
+      "style": "officetel",
+      "tint": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    {
+      "key": "lotte_goldpark2_base",
+      "title": "금천롯데캐슬 골드파크 2차 저층부 (단지 외곽)",
+      "osm": [
+        "way/1412999216"
+      ],
+      "class": "C",
+      "category": "commercial",
+      "style": "shop_glass",
+      "rename": true,
+      "height": 14.0,
+      "height_source": "landmark_estimate",
+      "floors": 3,
+      "floors_source": "landmark_estimate",
+      "tint": [
+        0.56,
+        0.6,
+        0.62
+      ],
+      "reference": {
+        "data": "OSM way/1412999216 (6,389 ㎡)은 단지 저층부·대지 외곽이다: 안에 따로 그려진 아파트 동(204동)과 겹친다(validate_buildings building_overlap). 대장 행(업무시설 14층 54.4 m)은 이 외곽 전체가 아니라 단지 안 한 동의 값이어서 외곽 전체를 14층으로 세우지 않았다",
+        "estimates": "저층부 3층·14 m, 입면·색"
+      }
+    }
+  ],
+  "exclude": {
+    "GC-S11564": "2018 조사의 추정 사각형(1,315 ㎡, 층수 자료 없음)이 경부선 선로 위에 선다 (scripts/check_rail.py: 선로와 374.7 ㎡ 겹침). 외곽이 추정이라 뺀다",
+    "GC-C3408451": "CLSM 판독 도형이 가산디지털단지역 승강장 지붕이다 (선로와 겹침). 승강장은 장면 레이어가 세운다",
+    "GC-C3408359": "CLSM 판독 도형이 가산디지털단지역 승강장 지붕이다 (선로와 겹침). 승강장은 장면 레이어가 세운다",
+    "GC-C3399195": "CLSM 판독 도형 전체(675 ㎡)가 안양천 수면 안에 있다 (validate_buildings in_water 100 %): 교량이나 수면 반사를 건물로 판독한 것"
+  },
+  "exclude_note": "building_id -> 사유. 검증이나 조사에서 틀린 것으로 드러난 도형을 DB에 넣지 않는다 (scripts/build_building_db.py).",
+  "extra_textures": [
+    "sbg.facade_geumcheon",
+    "sbg.temple"
+  ],
+  "extra_textures_note": "구역 전용 재질(scripts/build_buildings.py가 읽음): gv_* 지식산업센터·공장 입면(sbg/facade_geumcheon.py), tp_* 사찰 단청·기와·창호(sbg/temple.py).",
+  "landmark_note": "Landmarks are tied to OSM ids, or (rule: true) to a building type chosen by the data ('where'). Position and footprint are the mapped ones; floors and height come from the register or OSM where recorded, or from the cited reference. 'class': A dedicated model, B corrected values and look, C look only. Shapes of the dedicated models (sbg/landmarks_geumcheon.py, sbg/temple.py) beyond the cited values, facade styles and colours are assumptions (not a reproduction); each entry's 'estimates' says which.",
+  "time_layers": {
+    "reference_date": "2026-12-19",
+    "note": "건물 레이어는 현재 도시다. 공사 중인 구역은 표시해 두고, 계획·공사 중인 철도 시설은 만들지 않는다. 옛 구로공단 2·3단지는 역사 구역으로만 기록한다(1960~70년대 공장은 도형 자료가 없어 만들지 않는다).",
+    "zones": [
+      {
+        "name": "한국수출산업공업단지 제2단지 (구로공단 2단지, 현 서울디지털국가산업단지 2단지 · G밸리)",
+        "osm_way": 302746694,
+        "layer": "historical",
+        "status": "industrial_complex_since_1968",
+        "buildings": "none",
+        "date": "1968-06-30",
+        "reference": "한국수출산업공업단지 제2단지(가산동, 1968년 조성), 현재 패션·유통(아울렛)과 지식산업센터가 섞인 구역. OSM 외곽 way/302746694 (372,771 ㎡, landuse=industrial '서울디지털국가산업단지 2단지')"
+      },
+      {
+        "name": "한국수출산업공업단지 제3단지 (구로공단 3단지, 현 서울디지털국가산업단지 3단지 · G밸리)",
+        "osm_way": 302746693,
+        "layer": "historical",
+        "status": "industrial_complex_since_1973",
+        "buildings": "none",
+        "date": "1973-12-31",
+        "reference": "한국수출산업공업단지 제3단지(가산동, 1973년 조성), 현재 지식산업센터 밀집 구역. OSM 외곽 way/302746693 (1,178,264 ㎡)"
+      },
+      {
+        "name": "신안산선 신독산역 출구 공사",
+        "osm_way": 977858883,
+        "layer": "under_construction",
+        "status": "under_construction_not_open",
+        "buildings": "none",
+        "date": "2026-12-19",
+        "reference": "신안산선은 2026-12-19 현재 개통하지 않았다: 2026년 4월 광명 구간 터널 붕괴로 공사가 중단됐다가 재개됐고 개통은 2028~2029년으로 밀렸다(SBS Biz, 머니투데이 2026-10 보도). 역·선로는 만들지 않는다. OSM landuse=construction"
+      },
+      {
+        "name": "금천구청역 남측 공사 구역",
+        "osm_way": 511467546,
+        "layer": "under_construction",
+        "status": "construction_site_unverified",
+        "buildings": "flag",
+        "date": "2026-12-19",
+        "reference": "OSM landuse=construction (43,991 ㎡, 사업 내용 미확인)"
+      },
+      {
+        "name": "시흥대로 서측 공사 구역",
+        "osm_way": 511467547,
+        "layer": "under_construction",
+        "status": "construction_site_unverified",
+        "buildings": "flag",
+        "date": "2026-12-19",
+        "reference": "OSM landuse=construction (32,145 ㎡, 사업 내용 미확인)"
+      }
+    ]
+  },
+  "blender_views": {
+    "geumcheon_overview": [
+      null,
+      [
+        -9800,
+        2300,
+        14800
+      ],
+      [
+        -6600,
+        60,
+        11900
+      ]
+    ],
+    "gvalley_station": [
+      "gvalley_station",
+      [
+        -8290,
+        150,
+        9790
+      ],
+      [
+        -8382,
+        12,
+        9545
+      ]
+    ],
+    "gvalley_factories": [
+      "gvalley_south",
+      [
+        -8160,
+        95,
+        10560
+      ],
+      [
+        -8330,
+        15,
+        10380
+      ]
+    ],
+    "office": [
+      "office",
+      [
+        -7080,
+        120,
+        12500
+      ],
+      [
+        -7240,
+        30,
+        12290
+      ]
+    ],
+    "doksan_res": [
+      "doksan_res",
+      [
+        -6230,
+        110,
+        10830
+      ],
+      [
+        -6480,
+        25,
+        10600
+      ]
+    ],
+    "hoapsa": [
+      "hoapsa",
+      [
+        -4590,
+        252,
+        12812
+      ],
+      [
+        -4586,
+        240,
+        12752
+      ]
+    ]
+  }
+}

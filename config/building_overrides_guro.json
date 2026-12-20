@@ -1,0 +1,48 @@
+{
+  "GR-W472630137": {
+    "building_name": "구로기계공구상가 C블럭",
+    "building_category": "commercial",
+    "building_usage": "판매시설 (공구상가, 2018 서울시 건물 조사)",
+    "usage_source": "inferred",
+    "above_ground_floors": 2,
+    "floors_source": "survey_2018",
+    "building_height": 8.4,
+    "height_source": "from_floors",
+    "model_type": "shop_tile",
+    "data_confidence": "B",
+    "reason": "구로동 636-1 필지 대장 행(제4호 공장 10층)이 필지 단위 대조(address_group)로 붙었지만, 이 필지의 대장 행은 옛 제분·전분공장 기록이다. 이 도형 안의 2018 조사 점 20개(구로기계공구상가단지 C16~C23동)가 모두 2~3층이고 항공사진에서도 낮은 상가 줄이다: 조사 층수 2층을 쓴다"
+  },
+  "GR-W472629849": {
+    "building_name": "구로기계공구상가 A블럭",
+    "building_category": "commercial",
+    "building_usage": "판매시설 (공구상가, 2018 서울시 건물 조사)",
+    "usage_source": "inferred",
+    "above_ground_floors": 2,
+    "floors_source": "survey_2018",
+    "building_height": 8.4,
+    "height_source": "from_floors",
+    "model_type": "shop_tile",
+    "data_confidence": "B",
+    "reason": "C블럭과 같은 사유: 구로동 636-1 필지의 옛 공장 대장 행(5층)이 붙었고, 도형 안 2018 조사 점 15개가 2층이다"
+  },
+  "GR-W314952425": {
+    "building_name": "한국철도공사 철도교통관제센터",
+    "building_category": "public",
+    "building_usage": "공공시설 (철도교통관제센터, 2018 서울시 건물 조사)",
+    "usage_source": "inferred",
+    "above_ground_floors": 1,
+    "floors_source": "survey_2018",
+    "building_height": 9.0,
+    "height_source": "landmark_estimate",
+    "model_type": "public",
+    "data_confidence": "C",
+    "reason": "OSM 이름 '제3호'에 구로동 636-1 필지의 '제3호 공장 9층' 대장 행이 필지 단위로 붙었지만, 2018 조사는 이 자리를 철도교통관제센터 1층(5,976 ㎡)으로 적고 항공사진은 둥근 저층 건물이다. 층수는 조사값, 높이 9 m는 둥근 지붕을 감안한 추정"
+  },
+  "GR-S22490": {
+    "above_ground_floors": 5,
+    "floors_source": "survey_2018",
+    "building_height": 25.0,
+    "height_source": "from_floors",
+    "reason": "2018 조사 점 'CJ제일제당(주)영등포공장' 5층의 추정 사각형에 구로동 636-1 필지의 옛 공장 대장 행(9층)이 붙었다: 조사 층수를 쓴다"
+  }
+}

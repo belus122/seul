@@ -1,0 +1,4 @@
+{
+ "note": "Junction ids (J<smallest OSM node id of the zone>) built with the legacy junction generator instead of the new one (config/roads.json geometry.junction_rebuild). Add the id of a junction that fails the checks with the new generator and rebuild.",
+ "legacy": []
+}

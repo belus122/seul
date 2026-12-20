@@ -1,0 +1,303 @@
+{
+  "name": "SEOUL TERRAIN GENESIS",
+  "version": "1.0",
+  "horizontal_crs_epsg": 5186,
+  "horizontal_crs_note": "Korea 2000 / Central Belt 2010 (GRS80 TM, lat0=38, lon0=127, k=1, FE=200000, FN=600000). Unit: metre.",
+  "vertical_reference": "Inside Seoul: Korean vertical datum (Incheon mean sea level), from the official contour map. Outside Seoul and for satellite-derived water levels: EGM2008 (Copernicus GLO-30). The two are NOT converted into each other; the measured median difference on flat ground is reported in master_meta.json.",
+  "world_origin": {
+    "easting": 198000.0,
+    "northing": 552000.0,
+    "note": "Tile corner ~127 m from Seoul City Hall. World X = E - E0, world north = N - N0."
+  },
+  "master_extent": {
+    "e_min": 178000.0,
+    "e_max": 218000.0,
+    "n_min": 534000.0,
+    "n_max": 568000.0
+  },
+  "tile_size_m": 2000.0,
+  "cells_per_tile": 200,
+  "lod_steps": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "valid_lonlat_range": {
+    "lon_min": 124.0,
+    "lon_max": 132.0,
+    "lat_min": 33.0,
+    "lat_max": 39.5
+  },
+  "reference_peaks_note": "Seed positions and cited elevations are commonly quoted figures entered from general knowledge; they were NOT verified against an official source in this project. They only seed a search for the DEM's own local maximum and serve as a plausibility check.",
+  "reference_peaks": [
+    {
+      "name": "Bukhansan (Baegundae)",
+      "lon": 126.978,
+      "lat": 37.6587,
+      "cited_m": 835.6
+    },
+    {
+      "name": "Dobongsan (Jaunbong)",
+      "lon": 127.0155,
+      "lat": 37.6988,
+      "cited_m": 739.5
+    },
+    {
+      "name": "Suraksan",
+      "lon": 127.081,
+      "lat": 37.6996,
+      "cited_m": 637.0
+    },
+    {
+      "name": "Gwanaksan",
+      "lon": 126.964,
+      "lat": 37.4453,
+      "cited_m": 632.2
+    },
+    {
+      "name": "Cheonggyesan (Mangyeongdae)",
+      "lon": 127.043,
+      "lat": 37.419,
+      "cited_m": 618.0
+    },
+    {
+      "name": "Buramsan",
+      "lon": 127.0975,
+      "lat": 37.6637,
+      "cited_m": 508.0
+    },
+    {
+      "name": "Bugaksan",
+      "lon": 126.9735,
+      "lat": 37.5928,
+      "cited_m": 342.5
+    },
+    {
+      "name": "Inwangsan",
+      "lon": 126.9577,
+      "lat": 37.5848,
+      "cited_m": 338.2
+    },
+    {
+      "name": "Achasan",
+      "lon": 127.1035,
+      "lat": 37.5715,
+      "cited_m": 295.7
+    },
+    {
+      "name": "Umyeonsan",
+      "lon": 127.0086,
+      "lat": 37.4666,
+      "cited_m": 293.0
+    },
+    {
+      "name": "Namsan",
+      "lon": 126.9882,
+      "lat": 37.5512,
+      "cited_m": 262.0
+    }
+  ],
+  "dem_sources": [
+    {
+      "id": "cop30",
+      "priority": 1,
+      "kind": "DSM",
+      "title": "Copernicus DEM GLO-30 Public (COG, AWS Open Data)",
+      "dir": "data/raw/cop30",
+      "pattern": "*.tif",
+      "native_spacing_note": "1 arc-second (about 24.5 m E-W x 30.9 m N-S at 37.5N)",
+      "vertical": "EGM2008"
+    }
+  ],
+  "downloads": [
+    {
+      "source": "cop30",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E126_00_DEM/Copernicus_DSM_COG_10_N37_00_E126_00_DEM.tif",
+      "file": "data/raw/cop30/Copernicus_DSM_COG_10_N37_00_E126_00_DEM.tif",
+      "bytes": 29862574
+    },
+    {
+      "source": "cop30",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E127_00_DEM/Copernicus_DSM_COG_10_N37_00_E127_00_DEM.tif",
+      "file": "data/raw/cop30/Copernicus_DSM_COG_10_N37_00_E127_00_DEM.tif",
+      "bytes": 49403795
+    },
+    {
+      "source": "cop30_wbm",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E126_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N37_00_E126_00_WBM.tif",
+      "file": "data/raw/cop30_wbm/Copernicus_DSM_COG_10_N37_00_E126_00_WBM.tif",
+      "bytes": 235750
+    },
+    {
+      "source": "cop30_wbm",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E127_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N37_00_E127_00_WBM.tif",
+      "file": "data/raw/cop30_wbm/Copernicus_DSM_COG_10_N37_00_E127_00_WBM.tif",
+      "bytes": 157869
+    },
+    {
+      "source": "seoul_contour",
+      "kind": "post",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?&useCache=false",
+      "form": {
+        "infId": "OA-22241",
+        "seqNo": "",
+        "seq": "2",
+        "infSeq": "1"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22241/F/1/datasetView.do",
+      "file": "data/raw/seoul_contour/seoul_contour.zip",
+      "bytes": 45852601
+    },
+    {
+      "source": "osm_boundary",
+      "kind": "overpass",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:120];relation(2297418);out geom;",
+      "file": "data/raw/osm/seoul_boundary.json"
+    },
+    {
+      "source": "osm_water",
+      "kind": "overpass",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180][bbox:37.39,126.72,37.73,127.23];(way[\"natural\"=\"water\"];relation[\"natural\"=\"water\"];way[\"waterway\"=\"riverbank\"];relation[\"waterway\"=\"riverbank\"];);out geom;",
+      "file": "data/raw/osm/seoul_water.json"
+    },
+    {
+      "source": "worldcover",
+      "kind": "cog_window",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36E126_Map.tif",
+      "bounds_lonlat": [
+        126.72,
+        37.39,
+        127.23,
+        37.73
+      ],
+      "file": "data/raw/worldcover/ESA_WorldCover_10m_2021_v200_N36E126_Map_seoul_window.tif"
+    },
+    {
+      "source": "osm_districts",
+      "kind": "overpass",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:120];area(3602297418)->.s;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"6\"](area.s);out geom;",
+      "file": "data/raw/osm/seoul_districts.json"
+    }
+  ],
+  "contour_source": {
+    "id": "seoul_contour",
+    "kind": "DTM",
+    "vertical": "Incheon MSL",
+    "title": "Seoul 1:5,000 contour lines and spot heights (Seoul Open Data OA-22241, from the NGII digital topographic map)",
+    "zip": "data/raw/seoul_contour/seoul_contour.zip",
+    "contour": "등고선 5000/N3L_F001",
+    "spot": "표고 5000/N3P_F002",
+    "epsg": 5174,
+    "prj_must_contain": [
+      "Bessel_1841",
+      "127.0028902777778",
+      "500000.0"
+    ],
+    "densify_m": 5.0,
+    "max_segment_m": 30.0,
+    "thin_m": 5.0,
+    "holdout_fraction": 0.2,
+    "holdout_seed": 20261215,
+    "contour_interval_m": 5.0,
+    "spot_check_radius_m": 150.0,
+    "spot_flat_range_m": 10.0,
+    "spot_max_residual_m": 8.0
+  },
+  "vector_sources": {
+    "boundary": {
+      "file": "data/raw/osm/seoul_boundary.json",
+      "expect_name": "서울특별시",
+      "title": "OpenStreetMap relation 2297418 (Seoul), Overpass API",
+      "license": "ODbL"
+    },
+    "water": {
+      "file": "data/raw/osm/seoul_water.json",
+      "title": "OpenStreetMap natural=water / waterway=riverbank areas, Overpass API",
+      "license": "ODbL",
+      "min_area_m2": 3000.0
+    },
+    "districts": {
+      "file": "data/raw/osm/seoul_districts.json",
+      "expect_count": 25,
+      "title": "OpenStreetMap admin_level=6 relations inside Seoul (25 gu), Overpass API",
+      "license": "ODbL"
+    }
+  },
+  "landcover_source": {
+    "file": "data/raw/worldcover/ESA_WorldCover_10m_2021_v200_N36E126_Map_seoul_window.tif",
+    "title": "ESA WorldCover 10 m 2021 v200 (window of tile N36E126)",
+    "license": "CC BY 4.0"
+  },
+  "compose": {
+    "block_m": 4000.0,
+    "margin_m": 1000.0,
+    "feather_m": 600.0,
+    "feather_exact_m": 60.0,
+    "feather_smooth_m": 150.0,
+    "min_landcover_water_cells": 40,
+    "satellite_core_erosion_m": 30.0,
+    "level_smooth_m": 150.0,
+    "stream_smooth_m": 30.0,
+    "still_water_range_m": 2.0,
+    "level_reach_m": 60.0,
+    "bed_min_depth_m": 0.5,
+    "bed_slope": 0.05,
+    "bed_max_depth_m": 3.0,
+    "bed_note": "There is no bathymetry. The bed below every water surface is a synthetic profile (depth = bed_min + bed_slope x distance from shore, capped at bed_max) and is flagged as source id 4.",
+    "max_triangle_edge_m": 500.0
+  },
+  "preview_views": {
+    "bukhansan": {
+      "location": [
+        7500.0,
+        1500.0,
+        2800.0
+      ],
+      "target": [
+        500.0,
+        9500.0,
+        250.0
+      ],
+      "lens": 40.0
+    },
+    "gwanaksan": {
+      "location": [
+        3500.0,
+        -5500.0,
+        2400.0
+      ],
+      "target": [
+        -500.0,
+        -12500.0,
+        200.0
+      ],
+      "lens": 40.0
+    },
+    "namsan_hangang": {
+      "location": [
+        2500.0,
+        -8500.0,
+        2400.0
+      ],
+      "target": [
+        1200.0,
+        -500.0,
+        100.0
+      ],
+      "lens": 35.0
+    }
+  },
+  "city_rim": {
+    "base_m": -40.0,
+    "color_srgb": [
+      84,
+      74,
+      64
+    ],
+    "note": "The terrain is cut on the Seoul city boundary. The vertical wall from the cut edge down to base_m is presentation geometry, not terrain."
+  }
+}

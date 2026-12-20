@@ -1,0 +1,1401 @@
+{
+  "district": {
+    "name": "용산구",
+    "name_en": "Yongsan-gu",
+    "osm_relation": 2419955,
+    "sigungu_code": "11170",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district yongsan."
+  },
+  "id_prefix": "YS",
+  "paths": {
+    "data": "data/buildings_yongsan",
+    "out": "output/buildings_yongsan",
+    "docs": "docs/buildings/yongsan",
+    "overrides": "config/building_overrides_yongsan.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '용산'이 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "80000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "용산"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_yongsan.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 용산구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.5040,126.9420,37.5580,127.0200];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/yongsan_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 용산구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602419955)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/yongsan_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장 포함)·공원·주차장·수목 도형, 용산구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.5040,126.9420,37.5580,127.0200];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];);out geom;",
+      "file": "data/raw/buildings/osm/yongsan_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_rail",
+      "kind": "overpass",
+      "title": "OpenStreetMap 철도 선로·승강장·역사 구역·교량 도형, 용산구 경계 상자 (지상 철도 부지와 용산역 모델의 근거)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.5040,126.9420,37.5580,127.0200];(way[\"railway\"~\"^(rail|light_rail|subway|platform|turntable)$\"];relation[\"railway\"=\"platform\"];way[\"public_transport\"=\"platform\"][\"train\"=\"yes\"];way[\"landuse\"=\"railway\"];relation[\"landuse\"=\"railway\"];node[\"railway\"=\"station\"];);out geom;",
+      "file": "data/raw/buildings/osm/yongsan_rail.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_station",
+      "kind": "get",
+      "title": "OpenStreetMap 원자료, 용산역 일대 (역사 way 210309806, 승강장, 선로): OSM API map 호출",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=126.9593,37.5264,126.9680,37.5330",
+      "file": "data/raw/buildings/osm/yongsan_station_map.osm",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_yongsan.csv",
+    "encoding": "cp949",
+    "errors": "replace",
+    "note": "errors=replace: 원본 CSV의 한 행(구조 기타 내용)에 cp949로 읽히지 않는 바이트 0x82가 하나 있다(파일 오프셋 220987). 원본은 고치지 않고 그 글자만 대체 문자로 읽는다."
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/yongsan_buildings.json",
+    "min_area_m2": 12.0,
+    "building_relations": true,
+    "duplicate_parts": true,
+    "inner_volumes": true,
+    "note": "building_relations: OSM type=building relations take their outline member as the footprint. duplicate_parts: a footprint inside a larger one that is tagged building:part is a volume of it (아이파크몰 디지털전문점·에어쉽 on 용산역). inner_volumes (sbg/podium.py): towers drawn inside a podium outline become volumes of it (래미안 용산 더 센트럴, 한진중공업빌딩, 크라운해태 본사), volumes with min_height join their container (신라면세점 over the 용산역 concourse), and a container tagged building=no (온누리교회 site outline) is dropped while the buildings inside it stay."
+  },
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": [
+      "address_group",
+      "interpolated"
+    ],
+    "note": "Same rules as 종로구 (sbg/consistency.py). max_slenderness (용산구): an estimated outline (2018 survey rectangle, CLSM polygon, register rectangle) taller than 5 x sqrt(area) is a piece of a tower's plan; its floors are cut to what the piece can carry and the original values are kept in source_reference.slender_estimate.",
+    "max_slenderness": 5.0
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/yongsan_dongs.json",
+    "rename": {
+      "원효로1동": "원효로제1동",
+      "원효로2동": "원효로제2동",
+      "이촌1동": "이촌제1동",
+      "이촌2동": "이촌제2동",
+      "이태원1동": "이태원제1동",
+      "이태원2동": "이태원제2동"
+    },
+    "note": "OSM의 행정동 이름(원효로1동 등)을 용산구 공식 행정동 명칭(원효로제1동 등)으로 바꿔 적는다. 경계는 OSM admin_level=8."
+  },
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file was downloaded for 서초구 and is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory, shared with 서초구 (same rules)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/yongsan_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구."
+  },
+  "heritage_exclusion": {
+    "min_overlap": 0.3,
+    "site_rule": "centroid",
+    "note": "효창공원(의열사 등), 구 용산철도병원 본관, 해병대사령부 초대교회 등 유산 레이어(output/heritage)가 세운 건물은 건물 레이어에서 뺀다 (sbg/heritage_link.py, 종로·중구와 같은 규칙). Build the heritage layer (H2) first."
+  },
+  "hanok": {
+    "max_floors": 2,
+    "max_area_ratio": 3.0,
+    "uses": [
+      "residential",
+      "cultural_other"
+    ],
+    "note": "Same rule as 중구 (sbg/hanok.py)."
+  },
+  "sites": {
+    "station": {
+      "title": "한강로동·용산역·아이파크몰·용산전자상가·서울드래곤시티 (철도, 대형 상업·업무, 주상복합)",
+      "bounds": [
+        196500,
+        547000,
+        197500,
+        548500
+      ]
+    },
+    "museum": {
+      "title": "국립중앙박물관·국립한글박물관·용산가족공원 (서빙고동)",
+      "bounds": [
+        198000,
+        546500,
+        199000,
+        547500
+      ]
+    },
+    "war": {
+      "title": "전쟁기념관·국방부·삼각지 (남영동·한강로동)",
+      "bounds": [
+        197500,
+        548000,
+        198500,
+        549000
+      ]
+    },
+    "itaewon": {
+      "title": "이태원역·해밀톤호텔·이태원로 상권·서울중앙성원",
+      "bounds": [
+        199000,
+        548000,
+        200000,
+        548500
+      ]
+    },
+    "hannam": {
+      "title": "한남동 (리움·블루스퀘어·순천향대병원·그랜드 하얏트, 경사지 주거)",
+      "bounds": [
+        199500,
+        548000,
+        201000,
+        549000
+      ]
+    },
+    "huam": {
+      "title": "후암동·용산2가동 해방촌 (남산 남사면 경사지 주거)",
+      "bounds": [
+        198000,
+        549000,
+        199000,
+        550500
+      ]
+    },
+    "ichon": {
+      "title": "이촌동 (한강변 아파트 단지, 래미안 첼리투스)",
+      "bounds": [
+        197000,
+        546000,
+        198500,
+        547000
+      ]
+    },
+    "cheongpa": {
+      "title": "청파동·남영동 (철도변 주거·상업, 숙명여대)",
+      "bounds": [
+        196500,
+        549500,
+        198000,
+        550500
+      ]
+    },
+    "hyochang": {
+      "title": "효창동·용문동·원효로 (생활형 주거·상업, 효창공원·효창운동장)",
+      "bounds": [
+        196000,
+        548500,
+        197000,
+        549500
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "national_museum",
+      "title": "국립중앙박물관",
+      "osm": [
+        "way/168364800"
+      ],
+      "model": "museum",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.8,
+        0.77,
+        0.71
+      ],
+      "height": 43.08,
+      "height_source": "landmark_reference",
+      "floors": 6,
+      "floors_source": "landmark_reference",
+      "roof_line_m": 43.0,
+      "court_steps": 6,
+      "court_stair_rise_m": 6.0,
+      "reference": {
+        "data": "외곽 OSM way/168364800 (32,606 ㎡, 길이 약 400 m)와 부분 볼륨 6개(서관 way/1591100442, 동관 way/1591100441, 열린마당 지붕 way/1591100443 = 35–43 m, 원형 홀 상부 way/382079361 = 43–45 m, 북측 부속 way/1591100440, 남측 부속 way/1591100444). 최고 높이 43.08 m·지상 6층·길이 404 m·화강석 외벽은 국립중앙박물관 공식 자료(museum.go.kr 건축 개요), 2005년 개관",
+        "estimates": "열린마당의 대계단(6단, 높이 6 m), 처마 띠, 입면 무늬(석재 패널), 지붕·유리 색. 거울못·청자정·석조물정원은 만들지 않음"
+      }
+    },
+    {
+      "key": "war_memorial",
+      "title": "전쟁기념관 (본관)",
+      "osm": [
+        "way/229891120"
+      ],
+      "model": "memorial",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.8,
+        0.75
+      ],
+      "height": 45.0,
+      "height_source": "osm_tag",
+      "floors": 4,
+      "floors_source": "landmark_reference",
+      "front_towards": [
+        197982,
+        548480
+      ],
+      "base_ratio": 0.52,
+      "upper_ratio": 0.72,
+      "setback_m": 18.0,
+      "reference": {
+        "data": "외곽 OSM way/229891120 (12,990 ㎡). 높이 45 m는 OSM height 태그(문헌으로 확인하지 못함), 지상 4층·지하 2층·1994년 개관은 1994-06 서울신문 보도. 좌우대칭 석조 건물, 정면 좌우 회랑(전사자명비)",
+        "estimates": "기단부 높이 비율 0.52, 상부 매스의 후퇴 18 m와 높이 비율 0.72, 중앙 돔(반지름·드럼·색), 정면 열주와 보. 본관의 높이·돔 치수는 공표 자료를 찾지 못했다"
+      }
+    },
+    {
+      "key": "war_gallery_e",
+      "title": "전쟁기념관 전사자명비 회랑 (동)",
+      "osm": [
+        "way/229995726"
+      ],
+      "model": "colonnade",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "tint": [
+        0.82,
+        0.8,
+        0.75
+      ],
+      "height": 9.0,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "core_inset_m": 4.0,
+      "pier_spacing_m": 6.0,
+      "reference": {
+        "data": "외곽 OSM way/229995726 (이름 '전사자명비', The Monument of KIA (Galleries)). 본관 정면 좌우의 회랑에 검은 석재 전사자명비가 있다는 것은 일반 자료",
+        "estimates": "높이 9 m, 열주 간격 6 m, 안쪽 벽의 위치와 검은 석재 색"
+      }
+    },
+    {
+      "key": "war_gallery_w",
+      "title": "전쟁기념관 전사자명비 회랑 (서)",
+      "osm": [
+        "way/229995728"
+      ],
+      "model": "colonnade",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "tint": [
+        0.82,
+        0.8,
+        0.75
+      ],
+      "height": 9.0,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "core_inset_m": 4.0,
+      "pier_spacing_m": 6.0,
+      "reference": {
+        "data": "외곽 OSM way/229995728 (이름 '전사자명비', The Monument of KIA (Galleries)). 본관 정면 좌우의 회랑에 검은 석재 전사자명비가 있다는 것은 일반 자료",
+        "estimates": "높이 9 m, 열주 간격 6 m, 안쪽 벽의 위치와 검은 석재 색"
+      }
+    },
+    {
+      "key": "yongsan_station",
+      "title": "용산역 (민자역사·아이파크몰)",
+      "osm": [
+        "way/210309806"
+      ],
+      "model": "station",
+      "category": "retail",
+      "class": "B",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "height": 50.0,
+      "height_source": "osm_tag",
+      "floors": 9,
+      "floors_source": "register",
+      "rail": [
+        196380,
+        547380,
+        197120,
+        548120
+      ],
+      "reference": {
+        "data": "외곽 OSM way/210309806 (45,008 ㎡), 지상 9층·지하 3층·2004년 준공(건축물대장, 해안건축). 높이 50 m는 OSM height 태그 — 건축물대장 높이 63.1 m는 옥탑·지붕 구조물까지의 값으로 보고 덩어리 높이에는 쓰지 않았다. 승강장 6면과 선로는 OSM 원자료(data/raw/buildings/osm/yongsan_station_map.osm). 역사 외곽 아래로 승강장과 선로가 지나는 선상역사",
+        "estimates": "선로 위 바닥 높이 9 m, 기둥 배치, 역사 밖 승강장 지붕, 입면·색. 아이파크몰 부분 볼륨(디지털전문점·에어쉽·신라면세점)의 층수 차이와 지붕 구조물은 한 덩어리로 단순화"
+      }
+    },
+    {
+      "key": "amorepacific",
+      "title": "아모레퍼시픽 본사",
+      "osm": [
+        "way/363982568"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.9,
+        0.9,
+        0.87
+      ],
+      "class": "B",
+      "category": "office_tower",
+      "height": 110.0,
+      "height_source": "landmark_reference",
+      "floors": 22,
+      "floors_source": "landmark_reference",
+      "reference": {
+        "data": "외곽 OSM way/363982568 (8,897 ㎡)과 부분 볼륨 8개(0–18, 18–40, 40–62, 62–84, 84–90 m: 세 개의 대형 개구부가 층마다 다른 면에 뚫린 형태가 그대로 그려져 있다). 높이 110 m·지상 22층은 CTBUH(skyscrapercenter.com), 2017년 준공(David Chipperfield Architects)",
+        "estimates": "OSM 부분 높이(최고 90 m)를 110 m에 맞춰 같은 비율로 늘렸다. 알루미늄 수직 루버 외피는 밝은 색 커튼월 무늬로 대신함"
+      }
+    },
+    {
+      "key": "dragon_city_1",
+      "title": "서울드래곤시티 (노보텔 스위트 앰배서더)",
+      "osm": [
+        "way/454119921"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ],
+      "class": "B",
+      "category": "hotel",
+      "reference": {
+        "data": "외곽·높이·층수 OSM/건축물대장. 3개 타워(최고 40층 150 m), 2017년 개장",
+        "estimates": "타워 상부를 잇는 스카이브리지(스카이킹덤, 31–34층)는 어느 도형 사이인지 자료로 확정하지 못해 만들지 않았다. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "dragon_city_2",
+      "title": "서울드래곤시티 (이비스 스타일 앰배서더)",
+      "osm": [
+        "way/454119919"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ],
+      "class": "B",
+      "category": "hotel",
+      "reference": {
+        "data": "외곽·높이·층수 OSM/건축물대장. 3개 타워(최고 40층 150 m), 2017년 개장",
+        "estimates": "타워 상부를 잇는 스카이브리지(스카이킹덤, 31–34층)는 어느 도형 사이인지 자료로 확정하지 못해 만들지 않았다. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "dragon_city_3",
+      "title": "서울드래곤시티 (노보텔 앰배서더)",
+      "osm": [
+        "way/454119920"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ],
+      "class": "B",
+      "category": "hotel",
+      "reference": {
+        "data": "외곽·높이·층수 OSM/건축물대장. 3개 타워(최고 40층 150 m), 2017년 개장",
+        "estimates": "타워 상부를 잇는 스카이브리지(스카이킹덤, 31–34층)는 어느 도형 사이인지 자료로 확정하지 못해 만들지 않았다. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "dragon_city_4",
+      "title": "서울드래곤시티 (그랜드 머큐어 앰배서더)",
+      "osm": [
+        "way/610238791"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ],
+      "class": "B",
+      "category": "hotel",
+      "reference": {
+        "data": "외곽·높이·층수 OSM/건축물대장. 3개 타워(최고 40층 150 m), 2017년 개장",
+        "estimates": "타워 상부를 잇는 스카이브리지(스카이킹덤, 31–34층)는 어느 도형 사이인지 자료로 확정하지 못해 만들지 않았다. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      },
+      "rename": true
+    },
+    {
+      "key": "dragon_city_5",
+      "title": "서울드래곤시티 (저층부)",
+      "osm": [
+        "way/639333913"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ],
+      "class": "B",
+      "category": "hotel",
+      "reference": {
+        "data": "외곽·높이·층수 OSM/건축물대장. 3개 타워(최고 40층 150 m), 2017년 개장",
+        "estimates": "타워 상부를 잇는 스카이브리지(스카이킹덤, 31–34층)는 어느 도형 사이인지 자료로 확정하지 못해 만들지 않았다. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "ls_tower",
+      "title": "LS용산타워",
+      "osm": [
+        "way/363982512"
+      ],
+      "style": "tower_band",
+      "tint": [
+        0.36,
+        0.3,
+        0.26
+      ],
+      "class": "C"
+    },
+    {
+      "key": "hybe",
+      "title": "용산 트레이드센터 (하이브 사옥)",
+      "osm": [
+        "way/854222059"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.44,
+        0.47,
+        0.5
+      ],
+      "class": "C"
+    },
+    {
+      "key": "raemian_central",
+      "title": "래미안 용산 더 센트럴",
+      "osm": [
+        "way/1246006747"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.5,
+        0.53,
+        0.56
+      ],
+      "class": "C",
+      "reference": {
+        "data": "저층부 외곽 OSM way/1246006747(4층)과 그 안의 타워 도형 A동·B동(40층 150 m, way/575698712·575698711)",
+        "estimates": "20층 스카이브리지는 만들지 않음. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "prugio_summit_o",
+      "title": "용산 푸르지오 써밋 (업무동)",
+      "osm": [
+        "way/599424768"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.55,
+        0.68,
+        0.78
+      ],
+      "class": "C"
+    },
+    {
+      "key": "prugio_summit_r",
+      "title": "용산 푸르지오 써밋 (주거동)",
+      "osm": [
+        "way/599424767"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.52,
+        0.55,
+        0.58
+      ],
+      "class": "C"
+    },
+    {
+      "key": "caelitus",
+      "title": "래미안 첼리투스",
+      "osm": [
+        "way/522785017",
+        "way/610247142",
+        "way/610247143"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.5,
+        0.56,
+        0.62
+      ],
+      "class": "C",
+      "reference": {
+        "data": "외곽 OSM, 층수·높이 건축물대장(101동 56층 184.0 m; 일반 자료는 201 m로 적는다)",
+        "estimates": "17층 스카이브리지는 만들지 않음. 형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "grand_hyatt",
+      "title": "그랜드 하얏트 서울",
+      "osm": [
+        "way/464461726"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.56,
+        0.48,
+        0.38
+      ],
+      "class": "C",
+      "category": "hotel",
+      "rename": true,
+      "model": "complex",
+      "podium_height": 12.0,
+      "reference": {
+        "data": "외곽 OSM way/464461726 (저층부 포함 14,183 ㎡)과 그 안의 객실동 부분 볼륨(2,062 ㎡, 71.6 m), 17층 71.6 m 건축물대장. 1978년 개관",
+        "estimates": "저층부 높이 12 m 추정(자료 없음), 브론즈색 반사유리 입면은 일반 자료에 따른 가정"
+      }
+    },
+    {
+      "key": "electroland",
+      "title": "전자랜드 본관",
+      "osm": [
+        "way/170404218"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.8,
+        0.8,
+        0.82
+      ],
+      "class": "C",
+      "category": "retail"
+    },
+    {
+      "key": "electroland_annex",
+      "title": "전자랜드 별관",
+      "osm": [
+        "way/453494421"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.78,
+        0.8
+      ],
+      "class": "C"
+    },
+    {
+      "key": "najin_17",
+      "title": "나진상가 17동",
+      "osm": [
+        "way/170405836"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.76,
+        0.72,
+        0.66
+      ],
+      "class": "C"
+    },
+    {
+      "key": "najin_14",
+      "title": "나진상가 14동 (나진전자월드)",
+      "osm": [
+        "way/464220200"
+      ],
+      "style": "shop_panel",
+      "tint": [
+        0.72,
+        0.72,
+        0.74
+      ],
+      "class": "C"
+    },
+    {
+      "key": "seonin_21",
+      "title": "선인상가 21동",
+      "osm": [
+        "relation/8469414"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.74,
+        0.7,
+        0.64
+      ],
+      "class": "C"
+    },
+    {
+      "key": "seonin_22",
+      "title": "선인상가 22동",
+      "osm": [
+        "way/181255703"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.74,
+        0.7,
+        0.64
+      ],
+      "class": "C"
+    },
+    {
+      "key": "wonhyo_market",
+      "title": "원효전자상가",
+      "osm": [
+        "way/170405827",
+        "way/170405829"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.72,
+        0.7,
+        0.68
+      ],
+      "class": "C",
+      "category": "retail"
+    },
+    {
+      "key": "ipark_fashion",
+      "title": "아이파크몰 패션파크",
+      "osm": [
+        "way/492722395"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "class": "C",
+      "category": "retail"
+    },
+    {
+      "key": "ipark_living",
+      "title": "아이파크몰 리빙파크",
+      "osm": [
+        "way/492723094"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "class": "C",
+      "category": "retail"
+    },
+    {
+      "key": "hangeul_museum",
+      "title": "국립한글박물관",
+      "osm": [
+        "way/307680462"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.83,
+        0.8
+      ],
+      "class": "C",
+      "category": "cultural"
+    },
+    {
+      "key": "mosque",
+      "title": "서울중앙성원",
+      "osm": [
+        "way/353023147"
+      ],
+      "style": "religious",
+      "tint": [
+        0.92,
+        0.92,
+        0.9
+      ],
+      "class": "C",
+      "reference": {
+        "data": "외곽 OSM, 3층 19.9 m 건축물대장, 1976년 개원",
+        "estimates": "정면의 미나렛 2개와 중앙 돔은 만들지 않았다(정면 방향과 치수 자료 없음). 흰색 외벽만 지정"
+      }
+    },
+    {
+      "key": "mnd",
+      "title": "국방부 청사 (옛 대통령실 청사)",
+      "osm": [
+        "way/222019376"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.8,
+        0.78,
+        0.72
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "height": 44.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "외곽 OSM way/222019376, building:levels=10. 2025-12-29 대통령실이 청와대로 복귀했고 2026-08 국방부가 이 청사로 돌아왔다(경향신문 2025-12-29, 뉴스1)",
+        "estimates": "높이 44 m는 10층 환산 추정(OSM 부분 볼륨의 9.3 m는 층수와 맞지 않아 쓰지 않음)"
+      }
+    },
+    {
+      "key": "jcs",
+      "title": "합동참모본부 청사",
+      "osm": [
+        "way/678363298"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.78,
+        0.76,
+        0.72
+      ],
+      "class": "C",
+      "category": "public"
+    },
+    {
+      "key": "district_office",
+      "title": "용산구청",
+      "osm": [
+        "way/538949393"
+      ],
+      "style": "office_glass",
+      "tint": [
+        0.58,
+        0.72,
+        0.8
+      ],
+      "class": "C",
+      "category": "public"
+    },
+    {
+      "key": "blue_square",
+      "title": "블루스퀘어",
+      "osm": [
+        "way/474385279"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.3,
+        0.36,
+        0.52
+      ],
+      "class": "C"
+    },
+    {
+      "key": "kim_koo",
+      "title": "백범김구기념관",
+      "osm": [
+        "way/402093782"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.8,
+        0.76
+      ],
+      "class": "C"
+    },
+    {
+      "key": "hyochang_stadium",
+      "title": "효창운동장",
+      "osm": [
+        "relation/4147859"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.8,
+        0.8,
+        0.78
+      ],
+      "class": "C"
+    },
+    {
+      "key": "museum_wedding",
+      "title": "전쟁기념관 뮤지엄웨딩홀",
+      "osm": [
+        "way/229995730"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.8,
+        0.75
+      ],
+      "class": "C",
+      "category": "cultural"
+    },
+    {
+      "key": "statue_of_brothers",
+      "title": "전쟁기념관 형제의 상",
+      "osm": [
+        "way/229891122"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "class": "C",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.7,
+        0.68,
+        0.64
+      ],
+      "rise_ratio": 0.7,
+      "roof_colour": [
+        0.62,
+        0.6,
+        0.56
+      ],
+      "height": 11.0,
+      "height_source": "landmark_reference",
+      "floors": 1,
+      "floors_source": "landmark_reference",
+      "reference": {
+        "data": "외곽 OSM way/229891122 (historic=monument). 폭 약 18 m·높이 약 11 m의 돔형 기단(영문 위키백과 Statue of Brothers)",
+        "estimates": "돔 기단만 만들고 위의 청동 형제상은 만들지 않음. 형태·색은 모형의 가정"
+      }
+    },
+    {
+      "key": "war_tanks",
+      "title": "저장 탱크 (전쟁기념관 서측)",
+      "osm": [
+        "way/363982596",
+        "way/363982600"
+      ],
+      "style": "industrial",
+      "tint": [
+        0.72,
+        0.73,
+        0.74
+      ],
+      "category": "industrial",
+      "class": "C",
+      "height": 9.0,
+      "height_source": "landmark_estimate",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "reference": {
+        "data": "OSM man_made=storage_tank",
+        "estimates": "높이 9 m 추정, 창 없는 패널 외벽"
+      }
+    },
+    {
+      "key": "seobinggo_station",
+      "title": "서빙고역",
+      "osm": [
+        "way/416550381",
+        "way/416550388"
+      ],
+      "style": "public",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "category": "public",
+      "class": "C",
+      "rename": true,
+      "floors": 2,
+      "floors_source": "landmark_estimate",
+      "height": 8.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "OSM building=train_station (경의중앙선 서빙고역)",
+        "estimates": "자동 대조가 붙인 대장 행(아파트 '1동' 13층)은 같은 필지의 다른 건물 것이다. 역사는 2층 8 m로 추정"
+      }
+    },
+    {
+      "key": "crown_haitai",
+      "title": "크라운해태제과 본사",
+      "osm": [
+        "way/846842843"
+      ],
+      "style": "office_ribbon",
+      "tint": [
+        0.78,
+        0.76,
+        0.72
+      ],
+      "class": "C",
+      "height": 39.1,
+      "height_source": "osm_tag",
+      "floors": 10,
+      "floors_source": "osm_tag",
+      "reference": {
+        "data": "저층부 외곽(5층)과 그 안의 타워 도형 2개(10층·9층, OSM building:levels)",
+        "estimates": "높이는 층수 환산"
+      }
+    },
+    {
+      "key": "sbs_relay",
+      "title": "SBS 남산중계소",
+      "osm": [
+        "way/238866254"
+      ],
+      "style": "industrial",
+      "tint": [
+        0.74,
+        0.74,
+        0.72
+      ],
+      "category": "industrial",
+      "class": "C",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "height": 6.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "OSM man_made=tower, tower:construction=lattice, height=60 (격자 철탑의 높이)",
+        "estimates": "OSM 높이 60 m는 철탑의 것이어서 건물 덩어리 높이로 쓰지 않았다. 기단 건물 6 m 추정, 격자 철탑은 만들지 않음"
+      }
+    }
+  ],
+  "exclude": {
+    "YS-R7307085": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 복합역사(OSM relation/7307085, 용산구 동자동). 중구가 osm.include로 세 동과 승강장·선로를 전용 모델로 세웠다",
+    "YS-R16474080": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 남산서울타워(OSM relation/16474080, 용산동2가). 중구가 osm.include로 전용 모델을 세웠다",
+    "YS-S6779": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관 자리의 2018 조사 추정 사각형",
+    "YS-S2418": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 구내의 2018 조사 추정 사각형",
+    "YS-C3154121": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 안중근의사기념관(JG-W464461416) 위의 CLSM 판독 조각",
+    "YS-C3154134": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 안중근의사기념관 위의 CLSM 판독 조각",
+    "YS-C3154114": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 안중근의사기념관 위의 CLSM 판독 조각",
+    "YS-W1552464441": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: JG-S13928과 겹치는 응봉공원 쉼터(구 경계 위)",
+    "YS-S29964": "용산파크자이 타워 A·B·C의 2018 조사 추정 사각형(2,454 ㎡, 34층): 같은 타워들이 OSM 도형(way/363988296~363988302)으로 이미 있다. 사각형이 타워 사이 빈 곳에 서서 127.9 m 덩어리가 된다",
+    "YS-S8952": "용산푸르지오써밋 101동의 2018 조사 추정 사각형(2,612 ㎡, 39층): 같은 건물이 OSM 도형(way/599424767, way/599424768)으로 이미 있다",
+    "YS-S29918": "전쟁기념관 전사자명비(회랑)의 2018 조사 추정 사각형: 회랑은 OSM 도형(way/229995726, way/229995728)으로 있고 전용 모델이 세운다",
+    "YS-S9079": "용산역 구내 은행 지점들의 2018 조사 추정 사각형: 용산역 역사(way/210309806) 전용 모델 안",
+    "YS-C3154358": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154240": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154500": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154394": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154476": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154375": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154262": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-C3154421": "중구 건물 레이어(--district junggu)가 이미 세운 건물과 같은 자리: 서울역 민자역사 본관(JG-R7307085-2) 위의 CLSM 판독 조각",
+    "YS-W474753192": "나진상가 19동: 2025-06-26 철거 완료로 알려짐(용산전자상가 특별계획구역 10, 건축허가 완료 — 머니투데이 2026-07-23, 매일일보 2026-10-11; 철거 일자는 위키 계열 자료여서 신뢰도 낮음). OSM 도형은 철거 전 모습. 항공사진으로 확인되면 이 항목을 지우거나 유지",
+    "YS-W474753193": "나진상가 20동: 19동과 같은 사유",
+    "YS-W474753194": "나진상가 19·20동 전문상가 주차장: 19동과 같은 구역",
+    "YS-W229995732": "전쟁기념관 옥외전시물 참수리 357호정 모형(OSM building=ship): 건물이 아니며 전시물은 만들지 않는다",
+    "YS-S30308": "철도 교량 아래·위에 겹친 추정 외곽(survey_point, 171.8 ㎡): 교량을 건물로 판독한 것 (scripts/check_rail.py)",
+    "YS-C3285020": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 137.9 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285021": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 96.6 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S17618": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 96.5 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S17616": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 89.5 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S17751": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 79.2 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285335": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 68.3 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S17619": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 59.8 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C125316": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 59.7 ㎡ 겹침, way/458523554): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3153778": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 57.5 ㎡ 겹침, way/380059563): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3286927": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 56.2 ㎡ 겹침, way/428889979): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285043": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 56.0 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285314": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 51.4 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285308": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 49.0 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285018": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 44.9 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S10141": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 38.6 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S30003": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 25.0 ㎡ 겹침, way/380059564): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S26013": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 22.6 ㎡ 겹침, way/645613232): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3153558": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 20.3 ㎡ 겹침, way/380059563): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3288573": "철도 교량 아래·위에 겹친 추정 외곽(clsm_footprint, 47.0 ㎡): 교량을 건물로 판독한 것 (scripts/check_rail.py)",
+    "YS-S17617": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 15.5 ㎡ 겹침, way/405575390): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S19044": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 14.0 ㎡ 겹침, way/405672584): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285023": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 13.4 ㎡ 겹침, way/309507057): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285331": "지상 선로 위에 선 추정 외곽(clsm_footprint, 선로와 11.8 ㎡ 겹침, way/405486067): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S35754": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 9.6 ㎡ 겹침, way/428893909): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S35190": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 5.6 ㎡ 겹침, way/308993741): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-S35751": "지상 선로 위에 선 추정 외곽(survey_point, 선로와 4.5 ㎡ 겹침, way/428893909): 열차·승강장 지붕을 건물로 판독했거나 조사 사각형이 선로로 밀린 것 (scripts/check_rail.py)",
+    "YS-C3285055": "철도 교량 아래·위에 겹친 추정 외곽(clsm_footprint, 2132.2 ㎡): 교량을 건물로 판독한 것 (scripts/check_rail.py)",
+    "YS-C3285292": "철도 교량 아래·위에 겹친 추정 외곽(clsm_footprint, 348.1 ㎡): 교량을 건물로 판독한 것 (scripts/check_rail.py)",
+    "YS-C3283605": "한강 수면 위 CLSM 판독 도형 (PIER39, 검증 in_water 100 %)",
+    "YS-C3284941": "한강 수면 위 CLSM 판독 도형 (검증 in_water 100 %)",
+    "YS-C3285025": "한강 수면 위 CLSM 판독 도형 (수상스키장 부유 시설, 검증 in_water 100 %)",
+    "YS-S37": "한강 수면 위 2018 조사 추정 사각형 (관공선 선착장, 검증 in_water 100 %)",
+    "YS-S4575": "구 경계 밖에 놓인 2018 조사 추정 사각형 (검증 outside_district)",
+    "YS-S4753": "구 경계 밖에 놓인 2018 조사 추정 사각형 (검증 outside_district)"
+  },
+  "exclude_note": "building_id -> 사유. 다른 구 레이어가 이미 세운 건물, 검증이나 조사에서 틀린 것으로 드러난 도형을 DB에 넣지 않는다 (scripts/build_building_db.py).",
+  "station": {
+    "file": "data/raw/buildings/osm/yongsan_station_map.osm",
+    "relation": 0,
+    "way": 210309806,
+    "bounds": [
+      196380,
+      547380,
+      197120,
+      548120
+    ],
+    "deck_clear_m": 9.0,
+    "platform_height_m": 1.05,
+    "canopy_height_m": 4.4,
+    "column_spacing_m": 16.0,
+    "note": "용산역 (sbg/landmarks_junggu.py station, 서울역과 같은 모델): 역사는 승강장 위에 선 선상역사다 (OSM: 역사 외곽 way/210309806 아래로 승강장 6면과 선로가 지난다). Platform outlines and track lines are OSM data; the height of the over-track floor above the rails (deck_clear_m), the columns, platform canopies outside the building and all colours are assumptions."
+  },
+  "landmark_note": "Landmarks are tied to OSM ids. Position and footprint are the mapped ones; floors and height come from the register or OSM where recorded, or from the cited reference. 'class' is the fidelity class of the brief (A dedicated model of a city symbol, B dedicated model or mapped volumes with corrected values, C look only). Shapes of the dedicated models (sbg/landmarks_yongsan.py, sbg/landmarks_junggu.py station) beyond the cited values, facade styles and colours are set from general knowledge of the building's appearance (unverified, not a reproduction).",
+  "time_layers": {
+    "reference_date": "2026-12-19",
+    "note": "건물 레이어는 현재 도시다. 철거된 구역의 옛 건물은 넣지 않고, 공사 중인 건물은 표시해 두며, 계획 단계 건물은 만들지 않는다(건물 단위 자료가 없다). 구역 외곽은 OSM 도형(grounds 파일).",
+    "zones": [
+      {
+        "name": "한남3구역 (디에이치 한남)",
+        "osm_way": 1469488756,
+        "layer": "under_construction",
+        "status": "cleared_site_groundbreaking",
+        "buildings": "remove",
+        "date": "2026-11-26",
+        "reference": "이주 2023-10~, 철거 2025-02~, 해체 99 % (서울경제 2026-09-17), 2026-11-26 착공 (비즈워치 2026-11-26). 지하 7층~지상 22층 5,970가구, 2030-12 준공 목표. 기존 건물은 사실상 전부 철거"
+      },
+      {
+        "name": "나진상가 12·13동 터 (코르디아)",
+        "osm_way": 170277492,
+        "layer": "under_construction",
+        "status": "cleared_site",
+        "buildings": "remove",
+        "date": "2026-10-11",
+        "reference": "용산전자상가 특별계획구역 5: 철거 완료, 2026-10 착공 발표 (경향신문 2026-10-11, 서울신문 2026-09-03)"
+      },
+      {
+        "name": "더 파크사이드 서울 (유엔사 부지)",
+        "osm_way": 1099927292,
+        "layer": "under_construction",
+        "status": "under_construction",
+        "buildings": "flag",
+        "date": "2026-05-18",
+        "reference": "지하 7층~지상 20층 11개 동, 2027-02 완공 목표 (서울경제 2026-05-18). OSM에 그려진 동은 공사 중인 건물이며 층수는 자료가 없어 유형 기본값"
+      },
+      {
+        "name": "르엘 이촌 (이촌 현대 리모델링)",
+        "osm_way": 412420707,
+        "layer": "under_construction",
+        "status": "under_construction",
+        "buildings": "flag",
+        "date": "2026-10-30",
+        "reference": "최고 27층 9개 동 750세대, 사용검사 예정 2027-04-30 (용산구 고시 2026-10-30)"
+      },
+      {
+        "name": "용산역 서측 공사 구역",
+        "osm_way": 1180001233,
+        "layer": "under_construction",
+        "status": "construction_site_unverified",
+        "buildings": "flag",
+        "date": "2026-12-19",
+        "reference": "OSM landuse=construction (사업명 미확인)"
+      },
+      {
+        "name": "용산국제업무지구 (용산서울코어, 옛 용산정비창)",
+        "osm_way": 925266503,
+        "layer": "future",
+        "status": "site_preparation",
+        "buildings": "none",
+        "date": "2026-08-04",
+        "reference": "2025-11-27 기공, 부지조성 2028-12 완료 예정, 건축물 미착공 (서울시 보도자료, 머니투데이 2026-08-04). 계획 건물은 만들지 않음: 현재는 조성공사 중인 나대지"
+      },
+      {
+        "name": "캠프킴 부지",
+        "osm_way": 1180014423,
+        "layer": "future",
+        "status": "returned_base_not_started",
+        "buildings": "none",
+        "date": "2026-08-20",
+        "reference": "2020 반환, 정화 중, 개발 미착공 (머니투데이 2026-08-20)"
+      },
+      {
+        "name": "서울역 북부역세권 개발",
+        "osm_way": 1180001113,
+        "layer": "under_construction",
+        "status": "under_construction",
+        "buildings": "none",
+        "date": "2026-03",
+        "reference": "2024-12 착공, 2029 준공 목표. 구 경계 부근(중구 쪽일 수 있음)"
+      },
+      {
+        "name": "용산어린이정원 (용산공원 부분 개방 구역)",
+        "osm_way": 897991463,
+        "layer": "current",
+        "status": "open_partial",
+        "buildings": "none",
+        "date": "2026-11-24",
+        "reference": "2023-05 개방(약 30만 ㎡), 2025-12-30부터 예약 없이 출입 (yongsanparkstory.kr). OSM '용산공원' 도형(59,743 ㎡)은 개방 구역의 일부. 용산공원 계획 면적의 68.5 %는 미반환 (한국경제 2026-08-28): 미반환 구역은 공원으로 표현하지 않는다"
+      },
+      {
+        "name": "용산가족공원",
+        "osm_way": 921902039,
+        "layer": "current",
+        "status": "open",
+        "buildings": "none",
+        "date": "2026-12-19",
+        "reference": "OSM leisure=park"
+      }
+    ]
+  },
+  "blender_views": {
+    "yongsan_overview": [
+      null,
+      [
+        300,
+        2600,
+        7500
+      ],
+      [
+        300,
+        40,
+        4000
+      ]
+    ],
+    "yongsan_station": [
+      "station",
+      [
+        -500,
+        260,
+        4650
+      ],
+      [
+        -1100,
+        30,
+        4200
+      ]
+    ],
+    "station_tracks": [
+      "station",
+      [
+        -1450,
+        120,
+        4550
+      ],
+      [
+        -1120,
+        20,
+        4200
+      ]
+    ],
+    "electronics_market": [
+      "station",
+      [
+        -1300,
+        220,
+        3350
+      ],
+      [
+        -1250,
+        15,
+        3800
+      ]
+    ],
+    "hangang_ro_towers": [
+      "station",
+      [
+        -250,
+        200,
+        5000
+      ],
+      [
+        -850,
+        60,
+        4500
+      ]
+    ],
+    "national_museum": [
+      "museum",
+      [
+        250,
+        150,
+        5220
+      ],
+      [
+        250,
+        20,
+        4840
+      ]
+    ],
+    "national_museum_top": [
+      "museum",
+      [
+        250,
+        560,
+        5000
+      ],
+      [
+        250,
+        0,
+        4840
+      ]
+    ],
+    "war_memorial": [
+      "war",
+      [
+        -15,
+        120,
+        3770
+      ],
+      [
+        -20,
+        15,
+        3400
+      ]
+    ],
+    "war_memorial_top": [
+      "war",
+      [
+        -20,
+        420,
+        3600
+      ],
+      [
+        -20,
+        0,
+        3420
+      ]
+    ],
+    "itaewon": [
+      "itaewon",
+      [
+        1550,
+        160,
+        4050
+      ],
+      [
+        1500,
+        30,
+        3700
+      ]
+    ],
+    "hannam": [
+      "hannam",
+      [
+        2700,
+        260,
+        4000
+      ],
+      [
+        2250,
+        40,
+        3400
+      ]
+    ],
+    "huam_slope": [
+      "huam",
+      [
+        150,
+        300,
+        2850
+      ],
+      [
+        450,
+        90,
+        2200
+      ]
+    ],
+    "ichon_riverside": [
+      "ichon",
+      [
+        -300,
+        280,
+        6200
+      ],
+      [
+        -100,
+        40,
+        5400
+      ]
+    ],
+    "cheongpa": [
+      "cheongpa",
+      [
+        -500,
+        240,
+        2550
+      ],
+      [
+        -1000,
+        40,
+        2000
+      ]
+    ],
+    "hyochang": [
+      "hyochang",
+      [
+        -1100,
+        240,
+        3400
+      ],
+      [
+        -1500,
+        30,
+        2800
+      ]
+    ]
+  }
+}

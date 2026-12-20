@@ -1,0 +1,1818 @@
+{
+  "district": {
+    "name": "영등포구",
+    "name_en": "Yeongdeungpo-gu",
+    "osm_relation": 2414781,
+    "sigungu_code": "11560",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district yeongdeungpo."
+  },
+  "id_prefix": "YD",
+  "paths": {
+    "data": "data/buildings_yeongdeungpo",
+    "out": "output/buildings_yeongdeungpo",
+    "docs": "docs/buildings/yeongdeungpo",
+    "overrides": "config/building_overrides_yeongdeungpo.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '영등포'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "80000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "영등포"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_yeongdeungpo.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 영등포구 경계 상자 + 여유",
+      "url": "https://overpass.openstreetmap.fr/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4800,126.8720,37.5610,126.9560];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/yeongdeungpo_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 영등포구 안",
+      "url": "https://overpass.openstreetmap.fr/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602414781)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/yeongdeungpo_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장 포함)·공원·주차장·수목 도형, 영등포구 경계 상자",
+      "url": "https://overpass.openstreetmap.fr/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4800,126.8720,37.5610,126.9560];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course|marina)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];);out geom;",
+      "file": "data/raw/buildings/osm/yeongdeungpo_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_rail",
+      "kind": "overpass",
+      "title": "OpenStreetMap 철도 선로·승강장·역사 구역 도형, 영등포구 경계 상자 (지상 철도 부지와 영등포역 모델의 근거)",
+      "url": "https://overpass.openstreetmap.fr/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4800,126.8720,37.5610,126.9560];(way[\"railway\"~\"^(rail|light_rail|subway|platform|turntable)$\"];relation[\"railway\"=\"platform\"];way[\"public_transport\"=\"platform\"][\"train\"=\"yes\"];way[\"landuse\"=\"railway\"];relation[\"landuse\"=\"railway\"];node[\"railway\"=\"station\"];node[\"railway\"=\"subway_entrance\"];);out geom;",
+      "file": "data/raw/buildings/osm/yeongdeungpo_rail.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_station",
+      "kind": "get",
+      "title": "OpenStreetMap 원자료, 영등포역 일대 (역사 way 624851882, 승강장, 선로): OSM API map 호출",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=126.9020,37.5120,126.9135,37.5190",
+      "file": "data/raw/buildings/osm/yeongdeungpo_station_map.osm",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_yeongdeungpo.csv",
+    "encoding": "cp949",
+    "errors": "replace"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/yeongdeungpo_buildings.json",
+    "min_area_m2": 12.0,
+    "building_relations": true,
+    "duplicate_parts": true,
+    "inner_volumes": true
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/yeongdeungpo_dongs.json"
+  },
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file was downloaded for 서초구 and is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory, shared with 서초구 (same rules)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/yeongdeungpo_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구."
+  },
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": [
+      "address_group",
+      "interpolated"
+    ],
+    "max_slenderness": 5.0,
+    "note": "Same rules as 종로구·용산구 (sbg/consistency.py)."
+  },
+  "sites": {
+    "finance": {
+      "title": "여의도 금융지구 (IFC 서울·파크원·더현대 서울·LG트윈타워·한국거래소·증권가)",
+      "bounds": [
+        193000,
+        546500,
+        194000,
+        548000
+      ]
+    },
+    "assembly": {
+      "title": "국회의사당·국회 부속 건물·서울마리나",
+      "bounds": [
+        192000,
+        547500,
+        193000,
+        548500
+      ]
+    },
+    "kbs": {
+      "title": "KBS 본관·신관·FKI타워·여의도공원 서측 업무지구",
+      "bounds": [
+        192000,
+        546500,
+        193500,
+        547500
+      ]
+    },
+    "sixtythree": {
+      "title": "63스퀘어·여의도 동단 한강변 아파트",
+      "bounds": [
+        194000,
+        546000,
+        195000,
+        547000
+      ]
+    },
+    "station": {
+      "title": "영등포역·타임스퀘어·영등포전통시장 (철도·대형 상업·소규모 상가)",
+      "bounds": [
+        191000,
+        546000,
+        192500,
+        547000
+      ]
+    },
+    "mullae": {
+      "title": "문래동 (철공소 골목·문래창작촌·지식산업센터·아파트)",
+      "bounds": [
+        190000,
+        545500,
+        191000,
+        546500
+      ]
+    },
+    "dangsan": {
+      "title": "당산동·영등포구청 (주거·업무·상업 혼합)",
+      "bounds": [
+        190500,
+        547000,
+        191500,
+        548500
+      ]
+    },
+    "yangpyeong": {
+      "title": "양평동 (준공업지역 지식산업센터·아파트·안양천변)",
+      "bounds": [
+        189500,
+        547000,
+        190500,
+        548000
+      ]
+    },
+    "seonyudo": {
+      "title": "선유도공원·양화한강공원·당산동 한강변",
+      "bounds": [
+        190500,
+        548500,
+        191500,
+        549500
+      ]
+    },
+    "singil": {
+      "title": "신길동 (신길뉴타운 대단지와 저층 주거지)",
+      "bounds": [
+        191500,
+        544000,
+        192500,
+        545000
+      ]
+    },
+    "daerim": {
+      "title": "대림동 (대림역·대림중앙시장 일대 저층 주거·상업)",
+      "bounds": [
+        190500,
+        543000,
+        191500,
+        544000
+      ]
+    },
+    "dorim": {
+      "title": "도림동 (도림천변 저층 주거·철도변)",
+      "bounds": [
+        191000,
+        545000,
+        192000,
+        546000
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "sixty_three",
+      "title": "63스퀘어 (63빌딩)",
+      "osm": [
+        "way/64989671"
+      ],
+      "class": "A",
+      "model": "sixty_three",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_dark",
+      "tint": [
+        1.0,
+        0.7,
+        0.5
+      ],
+      "height": 249.0,
+      "height_source": "landmark_reference",
+      "floors": 60,
+      "floors_source": "landmark_reference",
+      "antenna_top_m": 274.0,
+      "flare_power": 1.8,
+      "reference": {
+        "data": "외곽 OSM way/64989671과 부분 볼륨 6개: 전체 높이의 판상 본체(way/463188395, 60.1×26.7 m), 본체 넓은 면 양쪽의 낮은 볼륨 둘(way/463188396·463188397, 폭 약 8 m, 높이 120 m, roof:shape=skillion = 아래로 갈수록 벌어지는 면), 좁은 면의 승강기 샤프트 둘, 옥상 구조물(249–252 m). 지붕 높이 249 m·안테나 포함 274 m·지상 60층(61–63층은 기계·옥상층)·1985년 준공·금색 이중 반사유리(반사율 45 %)는 한국어 위키백과 '63스퀘어'. '옆면은 곡선을 그리며 위로 갈수록 좁아진다'(나무위키)",
+        "photographs": "위키미디어 공용 '63 Building.jpg'(3240×2160, 남동쪽에서 본 넓은 면과 북동쪽 좁은 면), 'Seoul's giant, a fellow Amazon Building 63'(좁은 면 원경: 위 폭 대 아래 폭 약 1:1.63으로 OSM 도형과 일치), 'Seoul Building63.jpg', '63 Building Blacked Out.jpg', '63 Building from Yongsan Station.jpg', '63 Building 1984 01·05·08·12'. 사진에서 읽은 것: 넓은 면의 금색 패널 격자(한 면에 세로줄 약 35칸, 가로줄은 사진의 주기 분석으로 층당 2줄), 좁은 면의 구성(모서리의 어두운 홈 – 금색 패널 – 둥근 금색 샤프트 – 청색 유리 띠 – 금색 패널)과 각 요소의 폭 비율, 넓은 면의 벌어짐이 좁은 면 밖으로 나온 자리의 어두운 면, 지붕 아래 청색 유리 띠·검은 루버 띠·'Hanwha' 간판(세 고리 표지 + 글자), 좁은 면의 기계층 띠 두 줄(높이의 약 39 %·72 %), 북동쪽 끝의 적·백색 격자 안테나, 옥상 설비",
+        "estimates": "벌어지는 면의 곡선(지수 1.8: 아래 폭과 위 폭, 곡선이 끝나는 높이 120 m만 자료), 샤프트 돌출 2.2 m·홈 깊이 0.7 m, 두 좁은 면과 두 넓은 면이 서로 같다는 것(사진은 남동면과 북동면만 가까이 보인다), 패널·유리 색의 수치, 간판 글자의 획 모양(글꼴 아님), 옥상 설비 상자의 수와 크기, 안테나의 정확한 위치와 굵기. 저층부 출입구·캐노피와 야간 조명은 자료를 찾지 못해 만들지 않았다"
+      },
+      "mast_bearing_deg": 52.0,
+      "panels_long": 35,
+      "sign_text": "Hanwha",
+      "sign_cap_m": 4.6,
+      "shaft_depth_m": 2.2,
+      "return_colour": [
+        0.3,
+        0.22,
+        0.14
+      ],
+      "plant_floors_at": [
+        0.39,
+        0.72
+      ]
+    },
+    {
+      "key": "sixty_three_annex",
+      "title": "63스퀘어 별관 (저층부)",
+      "osm": [
+        "way/385228664"
+      ],
+      "class": "B",
+      "category": "retail",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.92,
+        0.9,
+        0.87
+      ],
+      "floors": 4,
+      "floors_source": "landmark_reference",
+      "height": 15.0,
+      "height_source": "osm_tag",
+      "reference": {
+        "data": "외곽과 부분 볼륨 3개 OSM(높이 15 m, building:material=marble). 별관 2–4층에 컨벤션센터·웨딩홀(나무위키). 건축물대장의 60층은 본관 행이 저층부 도형에 붙은 것이어서 쓰지 않았다",
+        "estimates": "층수 4는 문헌의 '2–4층'에서 옴(높이·외곽 치수는 문헌에 없음). 입면·색"
+      }
+    },
+    {
+      "key": "parc1_tower1",
+      "title": "파크원 타워 1",
+      "osm": [
+        "way/874639189"
+      ],
+      "class": "A",
+      "model": "parc1",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.66,
+        0.76,
+        0.84
+      ],
+      "frame_colour": [
+        0.8,
+        0.14,
+        0.1
+      ],
+      "crown_top_m": 333.0,
+      "column_size_m": 2.8,
+      "reference": {
+        "data": "외곽 OSM way/874639189, 지붕 높이·층수 건축물대장(69층). 건축 높이 333 m, 외부로 드러낸 붉은 철골 기둥(전통 건축의 붉은 기둥·단청에서 착안), 기둥이 둘레와 모서리에 있음: 한국어 위키백과 '파크원', Dezeen 2022-06-20, parc1-nht2.com. RSHP 설계, 2020-07 준공",
+        "estimates": "기둥의 정확한 위치(면 길이의 18 % 안쪽)·굵기 2.8 m·돌출 1.7 m, 코어 동을 세 덩이로 나눈 것과 그 높이 비(사진에서 대략 읽음), 기계층 띠의 위치(높이의 34 %·67 %), 크라운의 치수, 유리·스팬드럴·금속 색. 도형의 가장 큰 내접 사각형을 주 타워로, 나머지를 코어 동으로 보았다. 저층부 캐노피와 야간 조명은 만들지 않음",
+        "photographs": "위키미디어 공용 'Yeouido 14.jpg'(여의도공원 쪽에서 본 타워 1), 'Yeouido Han River Park.jpg'(한강공원 쪽에서 본 두 타워), 'Yeouido view 20240528.jpg'. 사진에서 읽은 것: 주 타워의 가로 띠 입면(어두운 유리 띠와 밝은 스팬드럴), 각 면에서 모서리 안쪽으로 들어와 선 붉은 대형 기둥 한 쌍과 지붕 아래에서 둘을 잇는 붉은 보, 그 위의 후퇴한 층과 돌출한 평지붕 판, 타워 옆에 붙어 계단식으로 낮아지는 은색 금속 코어 동"
+      },
+      "wing_steps": [
+        0.97,
+        0.52,
+        0.27
+      ],
+      "plant_floors_at": [
+        0.34,
+        0.67
+      ],
+      "column_inset": 0.18
+    },
+    {
+      "key": "parc1_tower2",
+      "title": "파크원 타워 2 (NH금융타워)",
+      "osm": [
+        "way/874639190"
+      ],
+      "class": "A",
+      "model": "parc1",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.66,
+        0.76,
+        0.84
+      ],
+      "frame_colour": [
+        0.8,
+        0.14,
+        0.1
+      ],
+      "crown_top_m": 256.0,
+      "column_size_m": 2.8,
+      "reference": {
+        "data": "외곽 OSM way/874639190, 지붕 높이·층수 건축물대장(53층). 건축 높이 256 m, 외부로 드러낸 붉은 철골 기둥(전통 건축의 붉은 기둥·단청에서 착안), 기둥이 둘레와 모서리에 있음: 한국어 위키백과 '파크원', Dezeen 2022-06-20, parc1-nht2.com. RSHP 설계, 2020-07 준공",
+        "estimates": "기둥의 정확한 위치(면 길이의 18 % 안쪽)·굵기 2.8 m·돌출 1.7 m, 코어 동을 세 덩이로 나눈 것과 그 높이 비(사진에서 대략 읽음), 기계층 띠의 위치(높이의 34 %·67 %), 크라운의 치수, 유리·스팬드럴·금속 색. 도형의 가장 큰 내접 사각형을 주 타워로, 나머지를 코어 동으로 보았다. 저층부 캐노피와 야간 조명은 만들지 않음",
+        "photographs": "위키미디어 공용 'Yeouido 14.jpg'(여의도공원 쪽에서 본 타워 1), 'Yeouido Han River Park.jpg'(한강공원 쪽에서 본 두 타워), 'Yeouido view 20240528.jpg'. 사진에서 읽은 것: 주 타워의 가로 띠 입면(어두운 유리 띠와 밝은 스팬드럴), 각 면에서 모서리 안쪽으로 들어와 선 붉은 대형 기둥 한 쌍과 지붕 아래에서 둘을 잇는 붉은 보, 그 위의 후퇴한 층과 돌출한 평지붕 판, 타워 옆에 붙어 계단식으로 낮아지는 은색 금속 코어 동"
+      },
+      "wing_steps": [
+        1.0,
+        0.55,
+        0.3
+      ],
+      "plant_floors_at": [
+        0.34,
+        0.67
+      ],
+      "column_inset": 0.18
+    },
+    {
+      "key": "the_hyundai",
+      "title": "더현대 서울",
+      "osm": [
+        "way/874639191"
+      ],
+      "class": "A",
+      "model": "crane_hall",
+      "category": "retail",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.93,
+        0.93,
+        0.91
+      ],
+      "frame_colour": [
+        0.8,
+        0.14,
+        0.1
+      ],
+      "masts": 8,
+      "skylights": 3,
+      "mast_height_m": 22.0,
+      "reference": {
+        "data": "외곽 OSM way/874639191 (16,195 ㎡), 8층·높이 48.7 m 건축물대장. 지붕을 매단 붉은 크레인 구조물 8기(내부 기둥 없이 지붕을 지지), 경사 채광창 3개: 나무위키 '파크원', Dezeen 2022-06-20",
+        "estimates": "크레인(기둥) 8기의 위치(긴 변 따라 두 줄)·높이 22 m·케이블, 채광창의 위치와 크기, 흰 외벽 무늬"
+      }
+    },
+    {
+      "key": "fairmont",
+      "title": "페어몬트 앰배서더 서울",
+      "osm": [
+        "way/874639192"
+      ],
+      "class": "B",
+      "category": "hotel",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.62,
+        0.72,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽·높이 111 m·31층 OSM. 문헌 높이는 104 m(나무위키)와 126 m(위키백과)로 갈린다",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "ifc_one",
+      "title": "One IFC",
+      "osm": [
+        "way/621752526"
+      ],
+      "class": "A",
+      "model": "ifc",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.66,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM way/621752526, 32층 184.5 m 건축물대장(CTBUH 184.5–186 m). 북쪽 끝 부분 볼륨 way/639943641의 OSM 태그 roof:shape=skillion, roof:direction=4, roof:height=65: 북쪽으로 65 m 내려가는 경사면. Arquitectonica 설계, '깎아낸 결정체' 형태(CTBUH), 2012년",
+        "estimates": "북쪽 끝의 경사면은 OSM 3D 표기(지도 제작자의 값, 실측 아님)를 꼭대기 꼭짓점을 안쪽으로 16.5 m 당기고 높이의 65 %부터 기울이는 것으로 옮겼다. 멀리온 간격 1.5 m, 층 띠, 유리 색"
+      },
+      "top_shift": [
+        [
+          [
+            -2.9,
+            28.0
+          ],
+          [
+            1.5,
+            -16.5
+          ]
+        ],
+        [
+          [
+            -3.7,
+            28.9
+          ],
+          [
+            1.5,
+            -16.5
+          ]
+        ],
+        [
+          [
+            -8.7,
+            29.3
+          ],
+          [
+            1.5,
+            -16.5
+          ]
+        ],
+        [
+          [
+            -9.8,
+            28.5
+          ],
+          [
+            1.5,
+            -16.5
+          ]
+        ]
+      ],
+      "shift_from": 0.65
+    },
+    {
+      "key": "ifc_two",
+      "title": "Two IFC",
+      "osm": [
+        "way/621752527"
+      ],
+      "class": "A",
+      "model": "ifc",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.66,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM way/621752527 (모서리를 깎은 육각형), 29층 175.5 m 건축물대장. '깎아낸 결정체' 형태(CTBUH)",
+        "estimates": "역삼각형 면의 안쪽 기울기 5 m, 지붕의 완만한 경사 5 m, 멀리온 간격, 유리 색. 다른 면의 접힘은 사진 자료가 없어 만들지 않았다",
+        "photographs": "위키미디어 공용 'Yeouido 14.jpg': 여의도공원 쪽(서쪽) 면이 높이의 약 35 %에서 시작해 위로 벌어지는 역삼각형 면(마름모 격자 멀리온)으로 접혀 있다"
+      },
+      "v_face": {
+        "bearing_deg": 262.0,
+        "apex_share": 0.35,
+        "depth_m": 5.0
+      },
+      "eave_bearing_deg": 180.0,
+      "eave_drop_m": 5.0
+    },
+    {
+      "key": "ifc_three",
+      "title": "Three IFC",
+      "osm": [
+        "way/621752528"
+      ],
+      "class": "A",
+      "model": "ifc",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.66,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM way/621752528, 건축 높이 284 m·55층(건축물대장 56층 284.0 m, CTBUH 284 m·지붕 279 m)",
+        "estimates": "꼭짓점 이동량(북쪽 7 m), 처마 낙차 22 m(북쪽으로), 꼭짓점 위치와 높이 14 m는 사진에서 대략 읽은 값이다. 상부의 곡선 루버 개구부는 만들지 않음",
+        "photographs": "위키미디어 공용 'Yeouido 14.jpg', 'Yeouido view 20240528.jpg': 꼭대기가 한 점으로 솟고 지붕면이 양쪽으로 내려가며, 북쪽 모서리가 위로 갈수록 안으로 기운다"
+      },
+      "top_shift": [
+        [
+          [
+            -2.5,
+            23.3
+          ],
+          [
+            0.0,
+            -7.0
+          ]
+        ],
+        [
+          [
+            28.6,
+            20.0
+          ],
+          [
+            -3.0,
+            -6.0
+          ]
+        ]
+      ],
+      "eave_bearing_deg": 0.0,
+      "eave_drop_m": 22.0,
+      "apex_offset_m": [
+        6.0,
+        -6.0
+      ],
+      "apex_rise_m": 14.0
+    },
+    {
+      "key": "conrad",
+      "title": "콘래드 서울",
+      "osm": [
+        "way/500362301"
+      ],
+      "class": "B",
+      "category": "hotel",
+      "rename": true,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.4,
+        0.42,
+        0.45
+      ],
+      "reference": {
+        "data": "외곽과 부분 볼륨 2개 OSM(판상 타워 200 m, 저층부 50 m; building:colour=#505050), 38층 199–200 m(CTBUH)",
+        "estimates": "입면 무늬"
+      }
+    },
+    {
+      "key": "ifc_mall_37",
+      "title": "IFC몰 북문",
+      "osm": [
+        "way/1465162037"
+      ],
+      "class": "C",
+      "category": "retail",
+      "rename": true,
+      "style": "shop_glass",
+      "tint": [
+        0.62,
+        0.74,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM. IFC몰은 지하(L1–L3)이며 지상에는 유리 출입구와 채광창이 있다(나무위키, CTBUH)",
+        "estimates": "높이·입면"
+      }
+    },
+    {
+      "key": "ifc_mall_36",
+      "title": "IFC몰 남문",
+      "osm": [
+        "way/1465162036"
+      ],
+      "class": "C",
+      "category": "retail",
+      "rename": true,
+      "style": "shop_glass",
+      "tint": [
+        0.62,
+        0.74,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM. IFC몰은 지하(L1–L3)이며 지상에는 유리 출입구와 채광창이 있다(나무위키, CTBUH)",
+        "estimates": "높이·입면"
+      }
+    },
+    {
+      "key": "assembly",
+      "title": "국회의사당",
+      "osm": [
+        "way/270596342"
+      ],
+      "class": "A",
+      "model": "assembly_hall",
+      "category": "public",
+      "style": "public",
+      "tint": [
+        0.9,
+        0.89,
+        0.86
+      ],
+      "height": 63.75,
+      "height_source": "landmark_reference",
+      "floors": 7,
+      "floors_source": "landmark_reference",
+      "podium_part": "way/608162297",
+      "column_part": "way/877366975",
+      "roof_part": "way/639632935",
+      "dome_part": "way/270594679",
+      "front_towards": [
+        192468,
+        547977
+      ],
+      "dome_rise_m": 20.0,
+      "slab_thickness_m": 3.5,
+      "column_width_m": 2.8,
+      "dome_colour": [
+        0.52,
+        0.72,
+        0.66
+      ],
+      "dims": {
+        "podium_height_m": 5.44,
+        "column_height_m": 32.5,
+        "block_m": [
+          122.0,
+          81.0
+        ],
+        "dome_diameter_m": 64.0,
+        "columns_long_short": [
+          8,
+          6
+        ],
+        "stair_width_m": 50.0
+      },
+      "reference": {
+        "data": "외곽과 부분 볼륨 OSM: 기단 외곽 way/608162297 (164.9×123.3 m), 지붕 슬래브 way/639632935 (156.2×114.5 m), 열주가 서는 사각형 way/877366975 (148.0×107.1 m), 돔의 원 way/270594679 (지름 66 m, roof:colour=#95B5AE). 기단 높이 5.44 m, 기단에서 돔 꼭대기까지 63.75 m, 팔각 기둥 24개·높이 32.5 m, 정면 대계단 폭 50 m: 한국민족문화대백과 '국회의사당'. 평면 122×81 m, 돔 밑지름 64 m, 동판(청록색), 정면에서 기둥 8개: 한국어 위키백과, 국가기록원. 1975년 준공, 지상 7층(현재 표기)",
+        "estimates": "63.75 m를 지면에서 잰 값으로 해석(OSM 61 m와 맞음). 돔 높이 20 m(1968년 계획안 수치, 준공 건물로는 미확인)와 그에 따른 드럼 높이, 지붕 슬래브 두께 3.5 m, 기둥 폭 2.8 m, 계단 단수, 기둥 안쪽 본체의 창 무늬, 석재·동판 색의 수치. 분수·해태상·잔디광장은 만들지 않음. 재설계에서 더한 가정: 창 사이 벽기둥 간격 3.4 m, 출입구 폭 15 m, 슬래브 밑면의 좁아짐 4.5 m, 돔 아래 낮은 단, 돔 경선 줄 32개",
+        "photographs": "위키미디어 공용 'Seoul-National.Assembly-01.jpg'(정면), 'Yeouido view 20240528.jpg'(한강 건너 원경). 사진에서 읽은 것: 열주 뒤 본체의 층별 창과 돌 벽기둥, 정면 중앙의 어두운 청동색 출입구, 지붕 슬래브 밑면이 안쪽으로 좁아지는 모양, 얕은 돔과 돔의 경선 줄"
+      },
+      "dome_ribs": 32
+    },
+    {
+      "key": "na_682332826",
+      "title": "국회의원회관",
+      "osm": [
+        "way/682332826"
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관 정면에서 왼쪽에 의원회관, 오른쪽에 국회도서관(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "na_682332397",
+      "title": "국회도서관",
+      "osm": [
+        "way/682332397"
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관 정면에서 왼쪽에 의원회관, 오른쪽에 국회도서관(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "na_11978833",
+      "title": "국회소통관",
+      "osm": [
+        "relation/11978833"
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "style": "office_glass",
+      "tint": [
+        0.62,
+        0.74,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관 정면에서 왼쪽에 의원회관, 오른쪽에 국회도서관(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "na_682332396",
+      "title": "국회의정관",
+      "osm": [
+        "way/682332396"
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.82,
+        0.8,
+        0.76
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관 정면에서 왼쪽에 의원회관, 오른쪽에 국회도서관(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "na_682332395",
+      "title": "국회박물관 (옛 헌정기념관)",
+      "osm": [
+        "way/682332395"
+      ],
+      "class": "C",
+      "category": "public",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관 정면에서 왼쪽에 의원회관, 오른쪽에 국회도서관(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "sarangjae",
+      "title": "국회 사랑재 (한옥)",
+      "osm": [
+        "way/682332134"
+      ],
+      "class": "C",
+      "category": "cultural",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.78,
+        0.7,
+        0.6
+      ],
+      "reference": {
+        "data": "외곽 OSM, 1층. 한옥(나무위키)",
+        "estimates": "한옥 지붕은 만들지 않음(이 구 설정에는 한옥 엔진을 켜지 않았다). 색"
+      }
+    },
+    {
+      "key": "kbs_main",
+      "title": "KBS 본관",
+      "osm": [
+        "way/366369502"
+      ],
+      "class": "A",
+      "category": "office",
+      "rename": true,
+      "style": "office_ribbon",
+      "tint": [
+        0.88,
+        0.87,
+        0.84
+      ],
+      "floors": 7,
+      "floors_source": "landmark_reference",
+      "height": 32.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "외곽 OSM way/366369502와 부분 볼륨: 본체 사각형 way/634089289 (118.2×82.8 m), 본체보다 사방으로 4.5–5.6 m 넓은 상부 판 way/461120786 (127.1×94.1 m). 지하 1층·지상 7층, 1976-12 개관, 연면적 112,397 ㎡(나무위키 '한국방송공사/사옥')",
+        "photographs": "위키미디어 공용 'KBS Main Building in 2018.jpg', 'KBS본관 전경.jpg', 'KBS 본관.jpg'(축소 모형 사진). 사진에서 읽은 것: 벽에서 떨어져 지붕 판까지 서는 사각 돌기둥 열, 기둥 사이의 어두운 띠창과 밝은 스팬드럴, 깊게 내민 지붕 판, 끝 칸의 민벽과 둥근 KBS 표지, 건물 둘레의 단, 옥상의 적·백색 격자 송신탑",
+        "estimates": "높이 32 m(7층 환산, 공표 높이 없음), 기둥 간격 9 m·굵기 1.5 m·벽에서 2.6 m, 지붕 판 두께 3 m, 단 높이 1.2 m, 민벽 칸의 위치(정면 오른쪽 끝)와 폭, 표지의 크기, 옥상층과 송신탑의 위치·높이 34 m, 정면 방향(여의공원로 쪽). 본관과 신관의 연결 구조는 확인되지 않아 만들지 않았다"
+      },
+      "model": "kbs",
+      "block_part": "way/634089289",
+      "roof_part": "way/461120786",
+      "front_towards": [
+        192700,
+        547170
+      ],
+      "mast_height_m": 34.0,
+      "pier_spacing_m": 9.0,
+      "pier_offset_m": 2.6
+    },
+    {
+      "key": "kbs_new",
+      "title": "KBS 신관",
+      "osm": [
+        "way/682331449"
+      ],
+      "class": "A",
+      "category": "office",
+      "rename": true,
+      "style": "office_ribbon",
+      "tint": [
+        0.78,
+        0.76,
+        0.72
+      ],
+      "floors": 9,
+      "floors_source": "landmark_reference",
+      "height": 40.5,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "외곽 OSM. 지하 2층·지상 9층, 1988-06(서울올림픽 국제방송센터), 김중업 설계, 연면적 63,987 ㎡(나무위키)",
+        "estimates": "높이 40.5 m는 9층 환산. 입면·색. KBS홀(1991, 본관 서편의 둥근 건물)은 어느 도형인지 확정하지 못해 따로 이름 붙이지 않았다"
+      }
+    },
+    {
+      "key": "kbs_annex",
+      "title": "KBS 별관",
+      "osm": [
+        "way/681800131",
+        "way/681800130"
+      ],
+      "class": "B",
+      "category": "office",
+      "style": "office_ribbon",
+      "tint": [
+        0.76,
+        0.74,
+        0.7
+      ],
+      "reference": {
+        "data": "외곽·높이 OSM. 여의대방로 359, 옛 TBC 사옥, 1980년, 최고 11층(나무위키)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "fki_tower",
+      "title": "FKI타워 (전경련회관)",
+      "osm": [
+        "way/681805210"
+      ],
+      "class": "A",
+      "model": "fki",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.62,
+        0.76
+      ],
+      "panel_colour": [
+        0.1,
+        0.13,
+        0.22
+      ],
+      "glass_tilt_deg": 15.0,
+      "panel_tilt_deg": 30.0,
+      "lobby_storeys": 2,
+      "crown_storeys": 3,
+      "reference": {
+        "data": "외곽 OSM way/681805210 (66.3×39.1 m), 50층 245.5 m 건축물대장(CTBUH 245.5 m). 주름진 외벽: 태양광 패널을 넣은 스팬드럴이 위로 30°, 시야 유리가 아래로 15° 기울어짐(Thornton Tomasetti). AS+GG 설계, 2013-12 준공",
+        "estimates": "주름 외벽이 네 면 모두에 있다는 것, 로비 2개 층·상부 3개 층을 수직 유리로 둔 것, 유리·패널 색. 옥상 아트리움 정원의 형태는 만들지 않음"
+      },
+      "glass_colour": [
+        0.34,
+        0.46,
+        0.6
+      ]
+    },
+    {
+      "key": "fki_conference",
+      "title": "FKI타워 컨퍼런스센터",
+      "osm": [
+        "way/681805214"
+      ],
+      "class": "A",
+      "model": "dome",
+      "category": "cultural",
+      "rename": true,
+      "style": "shop_glass",
+      "tint": [
+        0.62,
+        0.74,
+        0.82
+      ],
+      "rise_ratio": 0.42,
+      "roof_material": "curtain",
+      "roof_colour": [
+        0.7,
+        0.8,
+        0.88
+      ],
+      "reference": {
+        "data": "외곽 OSM way/681805214 (곡선 평면, 3,040 ㎡), 4층 21.2 m 건축물대장. 구조 리브와 냉간 성형 유리로 된 자유 곡면 유리 외피(Thornton Tomasetti)",
+        "estimates": "곡면의 단면(높이의 42 %를 곡면 지붕으로), 유리 색. 리브는 만들지 않음"
+      }
+    },
+    {
+      "key": "krx_62",
+      "title": "한국거래소 서울사옥 본관",
+      "osm": [
+        "way/681808062"
+      ],
+      "class": "A",
+      "category": "office",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 본관. 1979년 준공 건물 15층·지하 2층, 연면적 48,283 ㎡, 이승우 설계(건축도시공간연구소 aurum). 로비가 본관·신관·별관을 잇는다(보도 요약)",
+        "estimates": "높이·입면·재료의 공표 자료를 찾지 못해 지도 도형에 일반형 석재 격자 입면을 입혔다(전용 형상 아님)"
+      }
+    },
+    {
+      "key": "krx_66",
+      "title": "한국거래소 서울사옥 신관",
+      "osm": [
+        "way/681808066"
+      ],
+      "class": "A",
+      "category": "office_tower",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 신관 21층(이투데이 보도 요약). 1979년 준공 건물 15층·지하 2층, 연면적 48,283 ㎡, 이승우 설계(건축도시공간연구소 aurum). 로비가 본관·신관·별관을 잇는다(보도 요약)",
+        "estimates": "높이·입면·재료의 공표 자료를 찾지 못해 지도 도형에 일반형 석재 격자 입면을 입혔다(전용 형상 아님)"
+      }
+    },
+    {
+      "key": "krx_65",
+      "title": "한국거래소 서울사옥 별관",
+      "osm": [
+        "way/681808065"
+      ],
+      "class": "A",
+      "category": "office_tower",
+      "rename": true,
+      "style": "office_grid_stone",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "reference": {
+        "data": "외곽·높이·층수 OSM. 별관. 1979년 준공 건물 15층·지하 2층, 연면적 48,283 ㎡, 이승우 설계(건축도시공간연구소 aurum). 로비가 본관·신관·별관을 잇는다(보도 요약)",
+        "estimates": "높이·입면·재료의 공표 자료를 찾지 못해 지도 도형에 일반형 석재 격자 입면을 입혔다(전용 형상 아님)"
+      }
+    },
+    {
+      "key": "lg_twin_6033900",
+      "title": "LG트윈타워 동관",
+      "osm": [
+        "relation/6033900"
+      ],
+      "class": "B",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_band",
+      "tint": [
+        0.86,
+        0.85,
+        0.82
+      ],
+      "floors": 34,
+      "floors_source": "landmark_reference",
+      "reference": {
+        "data": "외곽과 계단식 모서리 부분 볼륨 OSM(124–144 m). 34층·지하 3층, SOM 설계, 1987년(위키백과). 높이는 143.87 m(위키백과)·143 m(SOM)·135.55 m(나무위키)로 갈려 OSM 144 m를 둠. 서관이 파크원 쪽(나무위키)",
+        "estimates": "입면 무늬·색. 서관 외곽은 2018 조사 자료의 추정 사각형 위에 OSM 부분 볼륨이 얹힌 것"
+      }
+    },
+    {
+      "key": "lg_twin_11625",
+      "title": "LG트윈타워 서관",
+      "osm": [
+        "survey/11625"
+      ],
+      "class": "B",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_band",
+      "tint": [
+        0.86,
+        0.85,
+        0.82
+      ],
+      "floors": 34,
+      "floors_source": "landmark_reference",
+      "reference": {
+        "data": "외곽과 계단식 모서리 부분 볼륨 OSM(124–144 m). 34층·지하 3층, SOM 설계, 1987년(위키백과). 높이는 143.87 m(위키백과)·143 m(SOM)·135.55 m(나무위키)로 갈려 OSM 144 m를 둠. 서관이 파크원 쪽(나무위키)",
+        "estimates": "입면 무늬·색. 서관 외곽은 2018 조사 자료의 추정 사각형 위에 OSM 부분 볼륨이 얹힌 것"
+      }
+    },
+    {
+      "key": "lg_twin_atrium",
+      "title": "LG트윈타워 아트리움",
+      "osm": [
+        "way/384946742"
+      ],
+      "class": "B",
+      "category": "office",
+      "rename": true,
+      "style": "office_glass",
+      "tint": [
+        0.5,
+        0.56,
+        0.72
+      ],
+      "floors": 4,
+      "floors_source": "landmark_reference",
+      "reference": {
+        "data": "외곽과 부분 볼륨 OSM(16–20 m, building:colour=#556699 유리). 두 타워를 잇는 4층 유리 아트리움(위키백과, SOM)",
+        "estimates": "격자 무늬 입면은 일반 유리 무늬로 대신함"
+      }
+    },
+    {
+      "key": "times_square",
+      "title": "타임스퀘어",
+      "osm": [
+        "way/635031851"
+      ],
+      "class": "A",
+      "model": "complex",
+      "category": "retail",
+      "style": "retail_box",
+      "tint": [
+        0.84,
+        0.83,
+        0.8
+      ],
+      "podium_height": 27.0,
+      "volumes": {
+        "way/1451662261": {
+          "top": 94.8,
+          "style": "tower_glass_dark",
+          "tint": [
+            0.46,
+            0.5,
+            0.55
+          ],
+          "floors": 20
+        },
+        "way/635031853": {
+          "top": 62.0,
+          "style": "office_glass",
+          "tint": [
+            0.6,
+            0.7,
+            0.78
+          ],
+          "floors": 15
+        },
+        "way/635031856": {
+          "top": 62.0,
+          "style": "office_glass",
+          "tint": [
+            0.56,
+            0.66,
+            0.76
+          ],
+          "floors": 15
+        },
+        "way/635031852": {
+          "top": 34.0,
+          "style": "retail_box",
+          "tint": [
+            0.8,
+            0.78,
+            0.74
+          ],
+          "floors": 7
+        },
+        "way/635031855": {
+          "top": 27.0,
+          "style": "shop_glass",
+          "tint": [
+            0.66,
+            0.76,
+            0.82
+          ],
+          "floors": 5
+        }
+      },
+      "reference": {
+        "data": "외곽 OSM way/635031851 (30,149 ㎡)과 부분 볼륨 5개(20층 95 m, 15층 둘, 7층, 층수 없는 한 동), 최고 20층 94.8 m 건축물대장. 2009-09 개장(경방), 쇼핑몰은 지하 2층–지상 5층에 옥상 정원, 정문 아트리움은 유리 벽·천장, 신세계백화점·메리어트 호텔·업무동 2개·CGV·이마트·교보문고(한국어·영어 위키백과)",
+        "estimates": "부분 볼륨의 높이(15층 62 m, 7층 34 m, 몰 27 m는 층수 환산), 어느 볼륨이 호텔·업무동인지(자료로 확정 못 함), 입면 재료와 색, 간판. 유리 아트리움 지붕·경성방직 사무동(유산 레이어의 위치 핀)은 만들지 않음"
+      }
+    },
+    {
+      "key": "shinsegae_ydp",
+      "title": "신세계백화점 타임스퀘어점",
+      "osm": [
+        "way/344435370"
+      ],
+      "class": "B",
+      "category": "retail",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.82,
+        0.78,
+        0.72
+      ],
+      "reference": {
+        "data": "외곽 OSM, 8층 43.1 m 건축물대장, 1984년 개점·2020년 개명(이투데이)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "ydp_station",
+      "title": "영등포역 (민자역사·롯데백화점 영등포점)",
+      "osm": [
+        "way/624851882"
+      ],
+      "class": "B",
+      "model": "rail_hall",
+      "category": "retail",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.82,
+        0.81,
+        0.79
+      ],
+      "height": 24.0,
+      "height_source": "osm_tag",
+      "floors": 4,
+      "floors_source": "landmark_estimate",
+      "rail": [
+        191360,
+        545860,
+        192140,
+        546640
+      ],
+      "store_part": "way/639694829",
+      "store_height_m": 50.0,
+      "store_tint": [
+        0.86,
+        0.84,
+        0.8
+      ],
+      "canopy": {
+        "bearing_deg": 0.0,
+        "depth_m": 6.0
+      },
+      "reference": {
+        "data": "외곽 OSM way/624851882 (27,328 ㎡; height=24, min_height=6: 선로 위에 뜬 역사), 북측 띠 부분 볼륨 way/639694829. 민자역사 1990-07 준공(롯데건설), 승강장 5면 9선·선로는 지상, 롯데백화점 영등포점 1991년 개점·지하 1층–지상 10층과 11층 옥상정원(한국어 위키백과 '영등포역', 롯데쇼핑 층별 안내). 승강장과 선로는 OSM 원자료",
+        "estimates": "선로 위 바닥 높이 6 m(OSM min_height), 역사 층수 4, 북측 띠를 백화점 동으로 보고 50 m(10층 환산)로 올린 것, 기둥, 승강장 지붕, 입면·색. 문헌으로는 대합실이 선로 위에 있는지 확인하지 못했다"
+      }
+    },
+    {
+      "key": "marina",
+      "title": "서울마리나 클럽하우스",
+      "osm": [
+        "way/628566353"
+      ],
+      "class": "B",
+      "category": "commercial",
+      "rename": true,
+      "style": "shop_glass",
+      "tint": [
+        0.7,
+        0.78,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM, 4층 22.6 m·2011년 건축물대장. 여의서로 160, 2011년 준공, 90선석. 2026-09 현재 정상 운영이 어려운 상태로 보도됨(서울신문 2026-09-02)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "ydp_office",
+      "title": "영등포구청",
+      "osm": [
+        "way/1136933964"
+      ],
+      "class": "B",
+      "category": "public",
+      "rename": true,
+      "style": "public",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "reference": {
+        "data": "외곽 OSM, 5층(2018 조사). 현 청사는 1976년 건물, 신청사는 2027년 착공 예정(서울신문 2026-06-17)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "seonyu_view",
+      "title": "선유도공원 전망대·카페",
+      "osm": [
+        "way/304321897"
+      ],
+      "class": "B",
+      "category": "cultural",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.66,
+        0.66,
+        0.64
+      ],
+      "reference": {
+        "data": "외곽 OSM, 2층 12 m 건축물대장. 옛 정수장 구조물을 재활용한 공원 시설(위키백과 '선유도공원')",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "seonyu_story",
+      "title": "선유도공원 이야기관",
+      "osm": [
+        "way/304321894"
+      ],
+      "class": "B",
+      "category": "cultural",
+      "rename": true,
+      "style": "cultural",
+      "tint": [
+        0.62,
+        0.62,
+        0.6
+      ],
+      "reference": {
+        "data": "외곽 OSM, 1층 6.9 m 건축물대장. 옛 송수펌프실(위키백과)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "tp_tower",
+      "title": "TP타워 (사학연금)",
+      "osm": [
+        "way/1423002679"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.56,
+        0.68,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM, 42층 220 m 건축물대장·CTBUH, 2024년",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "angsana",
+      "title": "앙사나 레지던스 여의도 서울",
+      "osm": [
+        "way/1562205366"
+      ],
+      "class": "C",
+      "category": "hotel",
+      "rename": true,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.46,
+        0.5,
+        0.55
+      ],
+      "reference": {
+        "data": "외곽 OSM, 57층 250.5 m 건축물대장(2026년 사용승인)",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "post_tower",
+      "title": "여의도 포스트타워",
+      "osm": [
+        "way/681807943"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.7,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM, 33층 156.8 m 건축물대장, 2020년",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "s_trenue",
+      "title": "에스트레뉴",
+      "osm": [
+        "way/681807435"
+      ],
+      "class": "C",
+      "category": "officetel",
+      "rename": true,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.44,
+        0.48,
+        0.52
+      ],
+      "reference": {
+        "data": "외곽 OSM, 36층 154.2 m 건축물대장, 2009년(Mass Studies). 콘크리트 코어 타워와 기울어진 두 철골 타워를 잇는 브리지(CTBUH)는 만들지 않음",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "kdb",
+      "title": "KDB산업은행 본점",
+      "osm": [
+        "way/682329441"
+      ],
+      "class": "C",
+      "category": "office",
+      "rename": true,
+      "style": "office_glass",
+      "tint": [
+        0.56,
+        0.68,
+        0.78
+      ],
+      "reference": {
+        "data": "외곽·높이 OSM",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "the_k",
+      "title": "The-K타워",
+      "osm": [
+        "way/681807934"
+      ],
+      "class": "C",
+      "category": "office_tower",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.6,
+        0.72,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽 OSM, 27층 119.9 m 건축물대장",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    },
+    {
+      "key": "full_gospel",
+      "title": "여의도순복음교회",
+      "osm": [
+        "way/682325405"
+      ],
+      "class": "C",
+      "category": "religious",
+      "rename": true,
+      "style": "religious",
+      "tint": [
+        0.86,
+        0.84,
+        0.8
+      ],
+      "reference": {
+        "data": "외곽·높이 OSM. 1973년 성전(나무위키). 둥근 지붕 형태는 자료로 확인하지 못해 만들지 않음",
+        "estimates": "형태·색은 일반 자료에 따른 모형의 가정(실물의 재현 아님)"
+      }
+    }
+  ],
+  "landmark_note": "Landmarks are tied to OSM ids. Position and footprint are the mapped ones; floors and height come from the register or OSM where recorded, or from the cited reference. 'class' is the fidelity class of the brief (A dedicated model of a city symbol where the sources carry its form, B dedicated model or mapped volumes with corrected values, C look only). Every entry splits 'data' from 'estimates'; shapes of the dedicated models (sbg/landmarks_yeongdeungpo.py) beyond the cited values, facade styles and colours are assumptions (not a reproduction).",
+  "station": {
+    "file": "data/raw/buildings/osm/yeongdeungpo_station_map.osm",
+    "relation": 0,
+    "way": 624851882,
+    "bounds": [
+      191400,
+      545900,
+      192300,
+      546600
+    ],
+    "deck_clear_m": 6.0,
+    "platform_height_m": 1.05,
+    "canopy_height_m": 4.4,
+    "column_spacing_m": 16.0,
+    "note": "영등포역 (sbg/landmarks_junggu.py station through sbg/landmarks_yeongdeungpo.py rail_hall). Platform outlines and track lines are OSM data; deck_clear_m is the OSM min_height of the station building; columns, platform canopies and colours are assumptions."
+  },
+  "style_zones": [
+    {
+      "name": "문래동 철공소 골목·문래창작촌",
+      "admin_dongs": [
+        "문래동"
+      ],
+      "legal_dongs": [
+        "문래동1가",
+        "문래동2가",
+        "문래동3가",
+        "문래동4가"
+      ],
+      "bounds": [
+        190100,
+        545600,
+        191400,
+        546450
+      ],
+      "rules": [
+        {
+          "style": "art_shed",
+          "categories": [
+            "commercial",
+            "house",
+            "industrial",
+            "shed"
+          ],
+          "max_floors": 3,
+          "max_area_m2": 400,
+          "max_year": 2005,
+          "share": 0.14
+        },
+        {
+          "style": "ironworks_brick",
+          "categories": [
+            "commercial",
+            "house",
+            "industrial",
+            "office"
+          ],
+          "min_floors": 2,
+          "max_floors": 3,
+          "max_area_m2": 800,
+          "max_year": 2005
+        },
+        {
+          "style": "ironworks",
+          "categories": [
+            "commercial",
+            "house",
+            "industrial",
+            "shed"
+          ],
+          "max_floors": 1,
+          "max_area_m2": 800,
+          "max_year": 2005
+        }
+      ],
+      "note": "문래동1–4가의 2005년 이전 저층 건물(대부분 1960–70년대 근린생활시설·공장: 철공소)에 공업지역 양식을 준다 (sbg/zones.py). 1층은 금속 패널·시멘트 계열, 2–3층은 붉은 벽돌(1층 철공소·2층 작업실: 서울시 미디어허브), 그 가운데 14 %는 색을 칠한 창작 공간 양식이다. 어느 건물이 실제 작업실·갤러리인지의 자료는 없어 건물 ID 해시로 고른다(실제 위치 아님). 2026-07 현재 철공소 약 1,260곳이 영업 중이고 이전·재개발은 계획 단계(다음 뉴스 2026-07-03, 뉴스토마토)."
+    }
+  ],
+  "blender_views": {
+    "yeongdeungpo_overview": [
+      null,
+      [
+        -6000,
+        3200,
+        10500
+      ],
+      [
+        -6000,
+        30,
+        5600
+      ]
+    ],
+    "yeouido_from_river": [
+      "finance",
+      [
+        -3300,
+        260,
+        2700
+      ],
+      [
+        -4400,
+        110,
+        4700
+      ]
+    ],
+    "yeouido_finance": [
+      "finance",
+      [
+        -3750,
+        330,
+        5350
+      ],
+      [
+        -4480,
+        130,
+        4580
+      ]
+    ],
+    "ifc_parc1": [
+      "finance",
+      [
+        -4950,
+        170,
+        4850
+      ],
+      [
+        -4470,
+        150,
+        4600
+      ]
+    ],
+    "parc1_hyundai": [
+      "finance",
+      [
+        -4050,
+        230,
+        4250
+      ],
+      [
+        -4380,
+        90,
+        4560
+      ]
+    ],
+    "sixty_three": [
+      "sixtythree",
+      [
+        -2900,
+        150,
+        4850
+      ],
+      [
+        -3282,
+        115,
+        5291
+      ]
+    ],
+    "sixty_three_end": [
+      "sixtythree",
+      [
+        -3530,
+        120,
+        4975
+      ],
+      [
+        -3282,
+        115,
+        5291
+      ]
+    ],
+    "assembly_front": [
+      "assembly",
+      [
+        -5375,
+        70,
+        4225
+      ],
+      [
+        -5585,
+        28,
+        3955
+      ]
+    ],
+    "assembly_top": [
+      "assembly",
+      [
+        -5300,
+        330,
+        4330
+      ],
+      [
+        -5585,
+        20,
+        3955
+      ]
+    ],
+    "kbs_fki": [
+      "kbs",
+      [
+        -4700,
+        250,
+        5350
+      ],
+      [
+        -5200,
+        70,
+        4900
+      ]
+    ],
+    "fki_tower": [
+      "kbs",
+      [
+        -4900,
+        140,
+        5250
+      ],
+      [
+        -5078,
+        120,
+        5032
+      ]
+    ],
+    "station_timessquare": [
+      "station",
+      [
+        -5850,
+        300,
+        6200
+      ],
+      [
+        -6350,
+        25,
+        5650
+      ]
+    ],
+    "station_tracks": [
+      "station",
+      [
+        -6000,
+        90,
+        5950
+      ],
+      [
+        -6165,
+        15,
+        5755
+      ]
+    ],
+    "mullae_ironworks": [
+      "mullae",
+      [
+        -7250,
+        110,
+        6230
+      ],
+      [
+        -7430,
+        8,
+        5930
+      ]
+    ],
+    "mullae_alley": [
+      "mullae",
+      [
+        -7380,
+        38,
+        6020
+      ],
+      [
+        -7440,
+        8,
+        5900
+      ]
+    ],
+    "dangsan": [
+      "dangsan",
+      [
+        -6500,
+        320,
+        4900
+      ],
+      [
+        -7000,
+        30,
+        4300
+      ]
+    ],
+    "yangpyeong": [
+      "yangpyeong",
+      [
+        -7600,
+        300,
+        5050
+      ],
+      [
+        -8000,
+        30,
+        4500
+      ]
+    ],
+    "seonyudo": [
+      "seonyudo",
+      [
+        -6450,
+        300,
+        3150
+      ],
+      [
+        -6850,
+        5,
+        2680
+      ]
+    ],
+    "singil_newtown": [
+      "singil",
+      [
+        -5550,
+        330,
+        7900
+      ],
+      [
+        -5980,
+        40,
+        7350
+      ]
+    ],
+    "daerim": [
+      "daerim",
+      [
+        -6850,
+        220,
+        8700
+      ],
+      [
+        -7100,
+        12,
+        8300
+      ]
+    ],
+    "dorim": [
+      "dorim",
+      [
+        -6350,
+        240,
+        6950
+      ],
+      [
+        -6600,
+        15,
+        6500
+      ]
+    ]
+  },
+  "materials": {
+    "glass": {
+      "roughness": 0.12,
+      "metalness": 0.55,
+      "env": 1.0
+    },
+    "metal": {
+      "roughness": 0.35,
+      "metalness": 0.85,
+      "env": 1.0
+    },
+    "gloss": {
+      "roughness": 0.35,
+      "metalness": 0.05,
+      "env": 0.4
+    }
+  },
+  "materials_note": "Untextured PBR materials of the redesigned Yeouido landmarks (sbg/landmarks_yeouido.py), coloured per face: glass = reflective curtain-wall glass, metal = bare or anodised metal, gloss = painted steel and signs. 'env' asks the web viewer for environment reflections."
+}

@@ -1,0 +1,6 @@
+# Verified together on Python 3.14.5 (Windows). rasterio bundles GDAL 3.12.2, pyproj bundles PROJ 9.8.1.
+numpy==2.5.5
+scipy==1.18.1
+rasterio==1.5.2
+pyproj==3.8.0
+shapely==2.2.0

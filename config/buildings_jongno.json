@@ -1,0 +1,154 @@
+{
+  "district": {
+    "name": "종로구",
+    "name_en": "Jongno-gu",
+    "osm_relation": 2419946,
+    "sigungu_code": "11110",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district jongno."
+  },
+  "id_prefix": "JN",
+  "paths": {
+    "data": "data/buildings_jongno",
+    "out": "output/buildings_jongno",
+    "docs": "docs/buildings/jongno",
+    "overrides": "config/building_overrides_jongno.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '종로'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {"srvType": "S", "infId": "OA-22424", "serviceKind": "1", "pageNo": "1", "gridTotalCnt": "80000", "ssUserId": "SAMPLE_VIEW", "strWhere": "", "strOrderby": "", "filterCol": "SGG_CD_NM", "txtFilter": "종로"},
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_jongno.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 종로구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.5640,126.9470,37.6340,127.0250];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/jongno_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 종로구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602419946)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/jongno_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장 포함)·공원·주차장·수목 도형, 종로구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.5640,126.9470,37.6340,127.0250];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];);out geom;",
+      "file": "data/raw/buildings/osm/jongno_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {"file": "data/raw/buildings/seoul_ledger/OA-22424_jongno.csv", "encoding": "cp949"},
+  "osm": {"file": "data/raw/buildings/osm/jongno_buildings.json", "min_area_m2": 12.0, "building_relations": true,
+          "note": "building_relations: OSM type=building relations (Simple 3D Buildings) take their outline member as the footprint; 그랑서울 is drawn that way"},
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": ["address_group", "interpolated"],
+    "note": "sbg/consistency.py: a lot-level register match that disagrees with OSM building:levels is not used; free-standing roofs never take survey floor counts"
+  },
+  "dongs": {"file": "data/raw/buildings/osm/jongno_dongs.json"},
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file was downloaded for 서초구 and is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory, shared with 서초구 (same rules)."
+  },
+  "elevators": {"file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"},
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later."
+  },
+  "grounds": {"file": "data/raw/buildings/osm/jongno_grounds.json"},
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구."
+  },
+  "heritage_exclusion": {
+    "min_overlap": 0.3,
+    "site_rule": "centroid",
+    "note": "Palaces, 종묘, gates and listed buildings are modelled by the heritage layer (output/heritage). A building that overlaps one of its modelled buildings by min_overlap of its footprint, or whose centroid lies in a heritage site boundary the heritage layer fills, is left out of the building layer (sbg/heritage_link.py). Build the heritage layer (H2) first."
+  },
+  "hanok": {
+    "max_floors": 2,
+    "max_area_ratio": 3.0,
+    "note": "Hanok = register row with a timber structure (목구조/목조) and a clay-tile roof (기와/와즙), at most max_floors floors (sbg/hanok.py). Geometry: the heritage timber engine at house scale; roof form from OSM roof:shape where tagged, else the 팔작/맞배 estimate."
+  },
+  "sites": {
+    "gwanghwamun": {"title": "광화문·세종대로·종로1가 (정부·업무지구, 광장, 대로)", "bounds": [197500, 552000, 198500, 553000]},
+    "bukchon": {"title": "북촌 가회동·삼청동·계동 (한옥 밀집지, 좁은 골목, 경사지)", "bounds": [198000, 553000, 199500, 554500]},
+    "insadong": {"title": "인사동·익선동·종로2·3가 (한옥 상업, 소규모 상가, 대로변 업무)", "bounds": [198500, 552000, 199500, 553000]},
+    "seochon": {"title": "서촌 체부·통인·누하·옥인동 (한옥·근현대 주택, 인왕산 기슭)", "bounds": [196500, 553000, 197500, 554500]},
+    "daehakro": {"title": "혜화동·대학로·이화동 (공연장, 대학, 중층 상가, 낙산 기슭)", "bounds": [199500, 553000, 200500, 554500]},
+    "changsin": {"title": "창신동·숭인동 (경사지 저층 주거·봉제 상가, 낙산, 흥인지문)", "bounds": [200500, 552000, 201500, 553500]},
+    "pyeongchang": {"title": "평창동·부암동 (산지 경사지 단독주택, 옹벽)", "bounds": [196500, 554500, 198000, 557500]}
+  },
+  "landmarks": [
+    {"key": "cheongwadae_main", "title": "청와대 본관", "osm": ["relation/19338601"], "model": "hanok", "category": "cultural",
+     "rename": true, "floors": 2, "floors_source": "landmark_estimate", "tint": [0.55, 0.72, 1.0],
+     "reference": "1991년 준공 2층 건물, 청기와 팔작지붕 (일반 자료). 대장 행 없음: 층수·지붕은 추정, 높이 25 m는 OSM height 태그, 외곽은 OSM 도형"},
+    {"key": "cheongwadae_residence", "title": "청와대 관저", "osm": ["way/588133081"], "model": "hanok", "category": "cultural",
+     "rename": true, "floors": 1, "floors_source": "landmark_estimate",
+     "reference": "한식 기와지붕의 단층 건물 (일반 자료). OSM은 building=roof로 그렸고 대장 행 없음: 층수·지붕은 추정"},
+    {"key": "sangchunjae", "title": "청와대 상춘재", "osm": ["way/588133087"], "model": "hanok", "category": "cultural",
+     "rename": true, "floors": 1, "floors_source": "landmark_estimate",
+     "reference": "1983년 준공 단층 한옥 (일반 자료). 대장 행 없음: 층수·지붕은 추정"},
+    {"key": "chunchugwan", "title": "청와대 춘추관", "osm": ["way/636449770"], "model": "hanok", "category": "cultural",
+     "rename": true, "floors": 2, "floors_source": "landmark_estimate",
+     "reference": "1990년 준공 2층, 전통 기와지붕을 얹은 건물 (일반 자료). 대장 행 없음: 층수·지붕은 추정"},
+    {"key": "gov_complex", "title": "정부서울청사", "osm": ["way/196076051"], "style": "office_grid_stone", "tint": [0.86, 0.84, 0.80]},
+    {"key": "kyobo", "title": "교보생명빌딩", "name_contains": ["교보생명빌딩"], "min_area_m2": 1000, "style": "office_grid_stone", "tint": [0.42, 0.36, 0.32]},
+    {"key": "sejong_center", "title": "세종문화회관", "name_contains": ["세종문화회관 대극장"], "min_area_m2": 1000, "style": "cultural", "tint": [0.9, 0.88, 0.84]},
+    {"key": "kt_east", "title": "KT광화문빌딩 East", "name_contains": ["KT광화문빌딩East"], "min_area_m2": 1000, "style": "tower_glass_blue", "tint": [0.56, 0.68, 0.78]},
+    {"key": "gran_seoul", "title": "그랑서울", "osm": ["relation/18709268"], "style": "tower_glass_dark", "tint": [0.5, 0.56, 0.6]},
+    {"key": "jongno_tower", "title": "종로타워", "name_contains": ["종로타워"], "min_area_m2": 1500, "style": "tower_glass_dark", "tint": [0.46, 0.5, 0.54]},
+    {"key": "d_tower", "title": "D타워", "name_contains": ["D타워"], "min_area_m2": 1000, "style": "tower_glass_blue", "tint": [0.6, 0.72, 0.8]},
+    {"key": "centropolis", "title": "센트로폴리스", "name_contains": ["센트로폴리스빌딩"], "min_area_m2": 1000, "style": "tower_glass_dark", "tint": [0.44, 0.48, 0.52]},
+    {"key": "four_seasons", "title": "포시즌스호텔 서울", "name_contains": ["포시즌스호텔"], "min_area_m2": 1000, "style": "tower_glass_dark", "tint": [0.5, 0.48, 0.44]},
+    {"key": "museum_history", "title": "대한민국역사박물관", "osm": ["way/141957171"], "style": "cultural", "tint": [0.84, 0.8, 0.72]},
+    {"key": "nakwon", "title": "낙원상가", "osm": ["way/239346929"], "style": "shop_panel", "tint": [0.72, 0.71, 0.68], "category": "commercial",
+     "height": 63.3, "height_source": "landmark_estimate",
+     "reference": "대장 층수 17, 높이 없음. 판매시설 층고(5.0 m)로 환산하면 87 m가 되어 일반 상가 층고 3.6 m로 다시 환산(17 x 3.6 + 2.1). 1층 아래로 삼일대로가 지나는 구조는 만들지 않았다"}
+  ],
+  "landmark_note": "Landmarks are matched by OSM name. Position and footprint are the mapped ones; floors and height come from the register. Facade style and colour are set from general knowledge of the building's appearance (unverified, not a reproduction).",
+  "blender_views": {
+    "jongno_overview": [null, [1800, 2200, 3800], [700, 60, -1900]],
+    "bukchon": ["bukchon", [820, 150, -1520], [640, 60, -1700]],
+    "bukchon_alley": ["bukchon", [700, 75, -1640], [640, 62, -1700]],
+    "insadong_ikseon": ["insadong", [1250, 160, -560], [950, 30, -700]],
+    "seochon": ["seochon", [-450, 170, -1100], [-650, 40, -1300]],
+    "gwanghwamun": ["gwanghwamun", [300, 260, -150], [-50, 30, -480]],
+    "daehakro": ["daehakro", [2400, 230, -1450], [2150, 50, -1650]],
+    "changsin": ["changsin", [3300, 220, -800], [2950, 60, -950]],
+    "pyeongchang": ["pyeongchang", [-300, 520, -4300], [-650, 150, -4950]]
+  }
+}

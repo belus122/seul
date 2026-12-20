@@ -1,0 +1,807 @@
+{
+  "district": {
+    "name": "구로구",
+    "name_en": "Guro-gu",
+    "osm_relation": 2414777,
+    "sigungu_code": "11530",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district guro."
+  },
+  "id_prefix": "GR",
+  "paths": {
+    "data": "data/buildings_guro",
+    "out": "output/buildings_guro",
+    "docs": "docs/buildings/guro",
+    "overrides": "config/building_overrides_guro.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '구로'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "80000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "구로"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_guro.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 구로구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4700,126.8080,37.5210,126.9080];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/guro_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 구로구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602414777)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/guro_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장·산업지 포함)·공원·주차장·수목 도형, 구로구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4700,126.8080,37.5210,126.9080];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course|stadium|sports_centre)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];way[\"amenity\"=\"marketplace\"];);out geom;",
+      "file": "data/raw/buildings/osm/guro_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_rail",
+      "kind": "overpass",
+      "title": "OpenStreetMap 철도 선로·승강장·역사 구역·교량 도형, 구로구 경계 상자 (구로역·신도림역·구로차량기지 주변 철도 부지의 근거)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4700,126.8080,37.5210,126.9080];(way[\"railway\"~\"^(rail|light_rail|subway|platform|turntable)$\"];relation[\"railway\"=\"platform\"];way[\"public_transport\"=\"platform\"][\"train\"=\"yes\"];way[\"landuse\"=\"railway\"];relation[\"landuse\"=\"railway\"];node[\"railway\"=\"station\"];);out geom;",
+      "file": "data/raw/buildings/osm/guro_rail.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_guro.csv",
+    "encoding": "cp949",
+    "errors": "replace"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/guro_buildings.json",
+    "min_area_m2": 12.0,
+    "building_relations": true,
+    "duplicate_parts": true,
+    "inner_volumes": true,
+    "note": "Same OSM rules as 용산구 (building relations, duplicate parts, inner volumes: sbg/podium.py).",
+    "ignore": {
+      "way/469596463": "개봉동의 447 m × 58 m 띠 모양 도형 하나에 building=yes, amenity=cafe, 이름 '성은빌딩'이 붙어 있다(꼭짓점 5개). 실제 건물 하나가 아니라 잘못 그린 도형: 차도 3,032 ㎡ 위에 서고 이웃 건물과 겹친다(B4 검증). 대조 전에 빼서 위성 판독·2018 조사 도형이 그 자리를 채운다"
+    }
+  },
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": [
+      "address_group",
+      "interpolated"
+    ],
+    "max_slenderness": 5.0,
+    "note": "Same rules as 종로구·용산구 (sbg/consistency.py)."
+  },
+  "dongs": {
+    "file": "data/buildings_guro/dongs_sgis.json",
+    "rename": {},
+    "source_file": "data/raw/buildings/admdong/HangJeongDong_ver20261001.geojson",
+    "note": "OSM admin_level=8 경계(data/raw/buildings/osm/guro_dongs.json)는 15개 동이고 항동(2020-01-01 오류2동에서 분동, 구로구 조례 제1422호)이 없다. 그래서 통계청 SGIS 행정동 경계를 가공한 vuski/admdongkor ver20261001(CC BY 4.0, 원자료 공공누리 제1유형)에서 16개 동을 꺼내 쓴다: python -I scripts/prepare_guro_dongs.py. 이름은 행정안전부 행정기관 명칭(구로제1동 등)."
+  },
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory, shared with 서초구 (same rules)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later (항동 공공주택지구, 재건축 단지)."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/guro_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구."
+  },
+  "heritage_exclusion": {
+    "min_overlap": 0.3,
+    "site_rule": "centroid",
+    "note": "유산 레이어(output/heritage)가 세운 유적이 있으면 그 자리 건물은 건물 레이어에서 뺀다 (sbg/heritage_link.py, 종로·중구·용산과 같은 규칙)."
+  },
+  "sites": {
+    "gdigital": {
+      "title": "구로디지털단지 (G밸리 1단지: 지식산업센터·G-TOWER·구로디지털단지역)",
+      "bounds": [
+        190250,
+        542250,
+        191450,
+        543300
+      ]
+    },
+    "garibong": {
+      "title": "가리봉동 (옛 구로공단 배후 주거지, 남구로역·가리봉시장)",
+      "bounds": [
+        189500,
+        542150,
+        190500,
+        543050
+      ]
+    },
+    "guro_station": {
+      "title": "구로역·구로차량사업소 주변 (철도·상업·주거)",
+      "bounds": [
+        189100,
+        544400,
+        190100,
+        545200
+      ]
+    },
+    "sindorim": {
+      "title": "신도림역·디큐브시티·테크노마트 (대형 복합상업·고층 주거)",
+      "bounds": [
+        189700,
+        545000,
+        190750,
+        545800
+      ]
+    },
+    "gocheok": {
+      "title": "고척스카이돔·구일역·안양천 (스포츠·주거·하천)",
+      "bounds": [
+        187800,
+        543850,
+        188750,
+        544750
+      ]
+    },
+    "guro_market": {
+      "title": "구로시장·구로구청 주변 (생활형 상업)",
+      "bounds": [
+        189300,
+        543000,
+        190200,
+        544300
+      ]
+    },
+    "gaebong": {
+      "title": "개봉역·개봉동 (빌라·다세대·근린상가)",
+      "bounds": [
+        186900,
+        543500,
+        187900,
+        544300
+      ]
+    },
+    "oryu": {
+      "title": "오류동역·오류시장 (생활형 주거·상업)",
+      "bounds": [
+        185700,
+        543500,
+        186700,
+        544300
+      ]
+    },
+    "hangdong": {
+      "title": "항동 공공주택지구·푸른수목원 (신규 주거·녹지)",
+      "bounds": [
+        183700,
+        541600,
+        185200,
+        543000
+      ]
+    },
+    "sugung": {
+      "title": "수궁동·온수역 (저층 주거·녹지)",
+      "bounds": [
+        183600,
+        543300,
+        185200,
+        544700
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "gocheok_dome",
+      "title": "고척스카이돔",
+      "osm": [
+        "way/258637347"
+      ],
+      "model": "skydome",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "height": 67.59,
+      "height_source": "landmark_reference",
+      "floors": 4,
+      "floors_source": "register",
+      "membrane_share": 0.5,
+      "wall_share": 0.5,
+      "truss_spacing_m": 7.0,
+      "truss_bearing_deg": 90.0,
+      "tint": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "reference": {
+        "data": "외곽 OSM way/258637347 (24,995 ㎡, 남북 232 m × 동서 185 m 타원). 지상 4층·지하 2층, 높이 67.59 m(그라운드~지붕), 건축면적 29,120 ㎡ — 서울시 도시공간 누리집(news.seoul.go.kr/citybuild/archives/228715)·서울시설공단 시설 안내. 건축물대장 '고척관리돔' 행도 지상 4층·67.59 m·건축면적 28,926.76 ㎡. 하부 철근콘크리트, 지붕 철골 트러스 + 테프론 막(하이브리드 구조), 2015년 개장. 지붕 가운데 흰 막과 그 위를 동서로 가로지르는 트러스 줄, 바깥 금속 지붕 띠는 공개 항공사진에서 확인",
+        "estimates": "외피 단면(유리 기단 높이, 벽이 지붕으로 휘는 곡률), 막 지붕 범위(외곽의 50 %), 트러스 간격 7 m, 금속 외장 이음 무늬, 모든 색. 경기장 안(그라운드·관람석)은 만들지 않았다: 외부 모형만"
+      }
+    },
+    {
+      "key": "dcube_tower",
+      "title": "디큐브시티 (현대백화점·디큐브타워)",
+      "osm": [
+        "way/469022408"
+      ],
+      "model": "podium_tower",
+      "category": "retail",
+      "class": "B",
+      "rename": true,
+      "height": 189.95,
+      "height_source": "landmark_reference",
+      "floors": 42,
+      "floors_source": "landmark_reference",
+      "podium_height_m": 46.0,
+      "podium_floors": 10,
+      "podium_style": "retail_box",
+      "podium_tint": [
+        0.82,
+        0.81,
+        0.78
+      ],
+      "tint": [
+        0.5,
+        0.58,
+        0.66
+      ],
+      "tower": {
+        "centre": [
+          190248.0,
+          545508.0
+        ],
+        "axes": [
+          24.0,
+          19.0
+        ],
+        "bearing_deg": 90.0
+      },
+      "reference": {
+        "data": "외곽 OSM way/469022408 (10,647 ㎡, 저층부 전체). 건축물대장 '타워동' 행: 판매·업무·문화및집회·운동, 지상 42층, 높이 189.95 m, 건축면적 11,614 ㎡, 연면적 229,989 ㎡ (신도림동 692; 대장 행이 OSM 도형과 주소로 이어지지 않아 랜드마크 항목으로 붙임). 11층부터 오피스(위키 계열 자료). 2011년 개장. 타워 옥상의 둥근 끝과 헬기장은 공개 항공사진에서 확인",
+        "estimates": "타워 평면(항공사진 옥상 윤곽을 건물 기울기만큼 되돌려 잡은 타원 중심 (190248, 545508), 반지름 24 × 19 m를 외곽으로 자른 것), 저층부 높이 46 m(10개 층), 입면·색. 부분 볼륨 자료가 없어 실제 매스의 재현이 아니다"
+      }
+    },
+    {
+      "key": "dcube_apt_a",
+      "title": "디큐브시티 아파트 A동",
+      "osm": [
+        "way/252993619"
+      ],
+      "class": "C",
+      "rename": true,
+      "tint": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM, 지상 51층 185.6 m 건축물대장(신도림동 692 아파트동)",
+        "estimates": "입면·색은 유형의 일반형"
+      }
+    },
+    {
+      "key": "dcube_apt_b",
+      "title": "디큐브시티 아파트 B동",
+      "osm": [
+        "way/252993618"
+      ],
+      "class": "C",
+      "rename": true,
+      "tint": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "reference": {
+        "data": "외곽 OSM, 51층·186 m OSM 태그(대장 아파트동 행은 A동에 붙음)",
+        "estimates": "입면·색은 유형의 일반형"
+      }
+    },
+    {
+      "key": "technomart",
+      "title": "신도림 테크노마트 (판매동)",
+      "osm": [
+        "way/181525932"
+      ],
+      "class": "B",
+      "rename": true,
+      "category": "retail",
+      "style": "shop_glass",
+      "tint": [
+        0.62,
+        0.68,
+        0.74
+      ],
+      "height": 55.0,
+      "height_source": "osm_tag",
+      "floors": 14,
+      "floors_source": "osm_tag",
+      "reference": {
+        "data": "외곽 OSM way/181525932, 14층·55 m는 OSM 태그. 건축물대장 행(구로동 3-25, 40층 180 m)은 판매동과 사무동을 합친 단지 전체 값이어서 판매동 높이로 쓰지 않았다. 2007년 개장",
+        "estimates": "입면 무늬·색"
+      }
+    },
+    {
+      "key": "technomart_office",
+      "title": "신도림 테크노마트 사무동",
+      "osm": [
+        "way/181526305"
+      ],
+      "class": "B",
+      "category": "office_tower",
+      "style": "tower_glass_dark",
+      "tint": [
+        0.46,
+        0.52,
+        0.58
+      ],
+      "rename": true,
+      "reference": {
+        "data": "외곽 OSM way/181526305(이름 '서부금융센터'), 40층·180 m는 OSM 태그이며 건축물대장 단지 행(40층·180 m)과 같다",
+        "estimates": "입면 무늬·색"
+      }
+    },
+    {
+      "key": "g_tower",
+      "title": "G-TOWER (넷마블 사옥)",
+      "osm": [
+        "way/1425557726"
+      ],
+      "class": "B",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.68,
+        0.78
+      ],
+      "rename": true,
+      "reference": {
+        "data": "외곽 OSM, 지상 39층·186.3 m 건축물대장. 2021년 준공, 구로디지털단지 최고층",
+        "estimates": "입면 무늬·색"
+      }
+    },
+    {
+      "key": "daeryung_post_1",
+      "title": "대륭포스트타워1차",
+      "osm": [
+        "way/253040174"
+      ],
+      "class": "C",
+      "style": "office_glass",
+      "tint": [
+        0.56,
+        0.66,
+        0.74
+      ]
+    },
+    {
+      "key": "ace_artis",
+      "title": "에이스아티스포럼",
+      "osm": [
+        "way/253040190"
+      ],
+      "class": "C",
+      "style": "tower_glass_dark",
+      "tint": [
+        0.48,
+        0.54,
+        0.6
+      ]
+    },
+    {
+      "key": "guro_office",
+      "title": "구로구청",
+      "osm": [
+        "way/252996502"
+      ],
+      "class": "C",
+      "category": "public",
+      "style": "public",
+      "rename": true,
+      "tint": [
+        0.82,
+        0.8,
+        0.76
+      ]
+    },
+    {
+      "key": "sungrak_church",
+      "title": "신도림 성락교회",
+      "osm": [
+        "way/469013832",
+        "way/469014360"
+      ],
+      "class": "C",
+      "style": "religious",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ]
+    },
+    {
+      "key": "lotte_city_hotel",
+      "title": "롯데시티호텔 구로",
+      "osm": [
+        "way/468923971"
+      ],
+      "class": "C",
+      "category": "hotel",
+      "style": "tower_glass_dark",
+      "tint": [
+        0.52,
+        0.56,
+        0.6
+      ]
+    },
+    {
+      "key": "nc_guro",
+      "title": "NC백화점 구로점",
+      "osm": [
+        "way/252899319"
+      ],
+      "class": "C",
+      "category": "retail",
+      "style": "retail_box",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ]
+    }
+  ],
+  "exclude": {
+    "GR-C293691": "구로디지털단지역(2호선 고가 역사)의 CLSM 위성 판독 도형: 도림천 위(78 %)·고가 아래에 걸친 역 지붕을 건물로 잡았다. 지상에서 올린 건물이 아니다(B4: in_water, deck_conflict)",
+    "GR-C3417875": "대림역(2·7호선) 고가 역사 지붕의 CLSM 위성 판독 도형: 83 %가 도림천 위. 지상 건물이 아니다(B4: in_water)",
+    "GR-C3273829": "CLSM 위성 판독 외곽이 경부선(OSM way/589960561)의 도상 위에 놓인다: 724 ㎡ (66 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-S18919": "2018 조사 추정 사각형 외곽이 경인선(OSM way/1175019314)의 도상 위에 놓인다: 361 ㎡ (48 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-S19039": "2018 조사 추정 사각형 'CJ(주)영등포공장' 외곽이 경인선(OSM way/315014331)의 도상 위에 놓인다: 139 ㎡ (17 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-S18920": "2018 조사 추정 사각형 '128동'(25층) 외곽이 경인선(OSM way/1175019316)의 도상 위에 놓인다: 129 ㎡ (26 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-C3397709": "CLSM 위성 판독 외곽이 차량기지 선로(OSM way/152975065)의 도상 위에 놓인다: 85 ㎡ (63 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-C3271550": "CLSM 위성 판독 외곽이 경인선(OSM way/315014331)의 도상 위에 놓인다: 69 ㎡ (19 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다",
+    "GR-S5379": "2018 조사 추정 사각형 '행복드림' 외곽이 경인선(OSM way/1175019316)의 도상 위에 놓인다: 30 ㎡ (14 %) 겹침 (철도 레이어 검증 scripts/validate_guro_rail.py, building_on_track). 위치만 추정한 외곽이 철도 부지에 잘못 놓인 것으로 본다"
+  },
+  "exclude_note": "building_id -> 사유. 다른 구 레이어가 이미 세운 건물, 검증이나 조사에서 틀린 것으로 드러난 도형을 DB에 넣지 않는다 (scripts/build_building_db.py).",
+  "blender_views": {
+    "guro_overview": [
+      null,
+      [
+        -6800,
+        3600,
+        13800
+      ],
+      [
+        -10500,
+        40,
+        8000
+      ]
+    ],
+    "gdigital": [
+      "gdigital",
+      [
+        -7920,
+        380,
+        10050
+      ],
+      [
+        -7270,
+        40,
+        9200
+      ]
+    ],
+    "sindorim": [
+      "sindorim",
+      [
+        -7080,
+        330,
+        7170
+      ],
+      [
+        -7930,
+        60,
+        6520
+      ]
+    ],
+    "dcube_close": [
+      "sindorim",
+      [
+        -7400,
+        170,
+        6780
+      ],
+      [
+        -7780,
+        70,
+        6520
+      ]
+    ],
+    "gocheok_dome": [
+      "gocheok",
+      [
+        -9337,
+        170,
+        8108
+      ],
+      [
+        -9757,
+        25,
+        7688
+      ]
+    ],
+    "gocheok_dome_top": [
+      "gocheok",
+      [
+        -9757,
+        560,
+        7888
+      ],
+      [
+        -9757,
+        0,
+        7688
+      ]
+    ],
+    "guro_station": [
+      "guro_station",
+      [
+        -7939,
+        260,
+        7657
+      ],
+      [
+        -8389,
+        20,
+        7107
+      ]
+    ],
+    "garibong": [
+      "garibong",
+      [
+        -7570,
+        220,
+        9880
+      ],
+      [
+        -7950,
+        15,
+        9400
+      ]
+    ],
+    "guro_market": [
+      "guro_market",
+      [
+        -7850,
+        200,
+        9100
+      ],
+      [
+        -8200,
+        15,
+        8650
+      ]
+    ],
+    "gaebong": [
+      "gaebong",
+      [
+        -10220,
+        200,
+        8520
+      ],
+      [
+        -10600,
+        10,
+        8100
+      ]
+    ],
+    "oryu": [
+      "oryu",
+      [
+        -11420,
+        200,
+        8520
+      ],
+      [
+        -11800,
+        10,
+        8100
+      ]
+    ],
+    "hangdong": [
+      "hangdong",
+      [
+        -12900,
+        380,
+        10400
+      ],
+      [
+        -13500,
+        30,
+        9700
+      ]
+    ],
+    "rail_guro_station": [
+      "guro_station",
+      [
+        -8560,
+        150,
+        6820
+      ],
+      [
+        -8400,
+        8,
+        7150
+      ]
+    ],
+    "rail_flyover": [
+      "guro_station",
+      [
+        -8380,
+        120,
+        7920
+      ],
+      [
+        -8700,
+        12,
+        7700
+      ]
+    ],
+    "rail_line2": [
+      "gdigital",
+      [
+        -6520,
+        130,
+        8870
+      ],
+      [
+        -6850,
+        12,
+        8750
+      ]
+    ],
+    "rail_anyang_bridge": [
+      "gocheok",
+      [
+        -9310,
+        70,
+        8180
+      ],
+      [
+        -9550,
+        10,
+        7920
+      ]
+    ],
+    "rail_sindorim": [
+      "sindorim",
+      [
+        -7340,
+        95,
+        6720
+      ],
+      [
+        -7600,
+        14,
+        6500
+      ]
+    ]
+  },
+  "knowledge_industry": {
+    "detail_contains": [
+      "지식산업센터",
+      "아파트형공장",
+      "아파트형 공장"
+    ],
+    "min_floors": 6,
+    "note": "건축물대장 주용도 '공장'인 지식산업센터·아파트형공장(G밸리 1단지의 대륭포스트타워·에이스테크노타워 등)은 공장이 아니라 다층 업무 건물이다. 기타용도에 위 낱말이 있거나 지상 6층 이상인 '공장'은 업무시설(12층 이상은 고층 업무시설)로 분류한다(sbg/classify.py). 대장 용도 글자는 그대로 남는다."
+  },
+  "landmark_note": "Landmarks are tied to OSM ids. Position and footprint are the mapped ones; floors and height come from the register or OSM where recorded, or from the cited reference. 'class' is the fidelity class of the brief (A dedicated model of a city symbol, B dedicated model or corrected values, C look only). Shapes of the dedicated models (sbg/landmarks_guro.py) beyond the cited values, facade styles and colours are set from public photographs and aerial images (unverified, not a reproduction).",
+  "time_layers": {
+    "reference_date": "2026-12-19",
+    "note": "건물 레이어는 현재 도시다. 철거된 구역의 옛 건물은 넣지 않고, 공사 중인 건물은 표시해 두며, 계획 단계 건물은 만들지 않는다(건물 단위 자료가 없다). 옛 구로공단(한국수출산업공업단지 제1단지)은 역사 구역으로만 기록한다: 1967년의 공장 건물은 도형 자료가 없어 만들지 않는다(scripts/report_guro_industrial.py가 현재 건물의 산업 이력 필드를 따로 쓴다).",
+    "zones": [
+      {
+        "name": "한국수출산업공업단지 제1단지 (구로공단 1단지, 현 서울디지털국가산업단지 1단지 · G밸리)",
+        "osm_way": 302746692,
+        "layer": "historical",
+        "status": "industrial_complex_since_1967",
+        "buildings": "none",
+        "date": "1967-04-01",
+        "reference": "1964 수출산업공업단지개발조성법, 1967-04-01 준공식(국가기록원 theme.archives.go.kr/next/koreaOfRecord/gurogongdan.do), 현 구로3동 약 43만 ㎡(구로구청 guro.go.kr 구로공단 연혁). 2000년 '서울디지털산업단지'로 개칭, 키콕스벤처센터 준공. OSM 외곽 way/302746692 (438,137 ㎡)"
+      },
+      {
+        "name": "고척4구역 주택재개발 (고척 푸르지오 힐스테이트)",
+        "osm_way": 1442830181,
+        "layer": "under_construction",
+        "status": "under_construction",
+        "buildings": "remove",
+        "date": "2025-05-19",
+        "reference": "고척동 148-1 일원 41,675 ㎡, 지하 3층~지상 25층 10개 동 983가구, 2025-05 청약(다음/뉴스 2025-05-19, 서울시 도시계획위원회). 기존 주택은 철거된 공사장: 옛 도형·대장 건물은 현재 도시에서 뺀다. 새 동은 층별 자료가 없어 만들지 않음"
+      },
+      {
+        "name": "쌍용 더 플래티넘 온수역 공사장",
+        "osm_way": 1550506799,
+        "layer": "under_construction",
+        "status": "construction_site_unverified",
+        "buildings": "flag",
+        "date": "2026-12-19",
+        "reference": "OSM landuse=construction (사업 내용 미확인)"
+      },
+      {
+        "name": "신안산선 구로디지털단지역 공사",
+        "osm_way": 1414376319,
+        "layer": "under_construction",
+        "status": "under_construction",
+        "buildings": "none",
+        "date": "2026-12-19",
+        "reference": "OSM landuse=construction (신안산선 정거장 공사 구역)"
+      }
+    ]
+  },
+  "rail": {
+    "file": "data/raw/buildings/osm/guro_rail.json",
+    "out": "output/rail_guro",
+    "margin_m": 1.0,
+    "yard_margin_m": 1.0,
+    "smooth_sigma_m": 60.0,
+    "viaduct_rail_top_m": 10.5,
+    "viaduct_ramp_m": 330.0,
+    "flyover_clearance_m": 7.2,
+    "flyover_grade": 0.03,
+    "platform_height_m": 1.1,
+    "canopy_height_m": 3.6,
+    "pier_spacing_m": 30.0,
+    "mast_spacing_m": 50.0,
+    "note": "구로구 철도 레이어 (sbg/rail_guro.py, scripts/build_guro_rail.py). 구 경계에서 자른다(margin_m 1 m): 이웃 구의 철도 레이어(금천구 장면 레이어 등)와 겹쳐 그리지 않기 위함. 높이는 경계 밖까지 이어진 OSM 선로 전체로 계산한다. 선로·승강장 위치와 지상/고가/교량/지하 구분은 OSM. 지하 선로(7호선·신정지선·2호선 지하 구간)는 만들지 않는다. 높이는 모형값: 지상 선로는 지형을 60 m 폭으로 평활한 면, 2호선 고가는 그 위 10.5 m(추정), 하천 교량은 양끝 높이의 직선, 선로를 넘는 교량(구로역 남쪽 입체 교차)은 건너는 선로 위 7.2 m를 3 % 기울기로 잇는다(추정). 승강장 높이는 레일 위 1.1 m(전동차 고상홈 표준), 지붕 3.6 m, 교각 30 m 간격, 전철주 50 m 간격은 추정."
+  },
+  "blender_extra_layers": [
+    "output/rail_guro"
+  ]
+}

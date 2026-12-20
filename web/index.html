@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seoul Terrain Genesis - 지형·도로·역사유산 뷰어</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c4e4; font: 13px/1.5 system-ui, sans-serif; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; top: 12px; padding: 8px 12px; border-radius: 8px; color: #fff;
+         background: rgba(20, 28, 36, .72); white-space: pre; pointer-events: none; }
+  #views { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 60vw;
+           justify-content: flex-end; }
+  #views button { padding: 7px 11px; border: 0; border-radius: 8px; color: #fff; background: rgba(20, 28, 36, .72);
+                  font: inherit; cursor: pointer; }
+  #views button:hover { background: rgba(20, 28, 36, .92); }
+  #views button.off { opacity: .55; }
+  #sites { position: fixed; left: 12px; bottom: 12px; width: 260px; max-height: 42vh; overflow: auto; padding: 8px;
+           border-radius: 8px; color: #fff; background: rgba(20, 28, 36, .78); }
+  #sites h3 { margin: 0 0 6px; font-size: 13px; }
+  #sites div.s { padding: 3px 6px; border-radius: 5px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  #sites div.s:hover { background: rgba(255, 255, 255, .12); }
+  #sites i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  #info { position: fixed; right: 12px; bottom: 12px; width: 340px; max-height: 55vh; overflow: auto; padding: 10px 12px;
+          border-radius: 8px; color: #fff; background: rgba(20, 28, 36, .86); display: none; }
+  #info h2 { margin: 0 0 4px; font-size: 15px; } #info .k { color: #9fb3c8; } #info a { color: #8cc4ff; }
+  #info .x { float: right; cursor: pointer; padding: 0 4px; }
+  #uiToggle { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 10; padding: 5px 12px; border: 0;
+              border-radius: 8px; color: #fff; background: rgba(20, 28, 36, .72); font: inherit; cursor: pointer; }
+  #uiToggle:hover { background: rgba(20, 28, 36, .92); }
+  body.ui-off #hud, body.ui-off #views, body.ui-off #sites, body.ui-off #info, body.ui-off .drive-hud { display: none !important; }
+  body.ui-off #uiToggle { opacity: .35; }
+  body.ui-off #uiToggle:hover { opacity: 1; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<button id="uiToggle" title="화면 위의 모든 인터페이스 숨기기/보이기 (H)">UI 끄기</button>
+<div id="hud">불러오는 중…</div>
+<div id="views"></div>
+<div id="sites"><h3>역사유산 (모델링된 유적)</h3><div id="sitelist">불러오는 중…</div></div>
+<div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SeoulTerrain } from './seoul-terrain.js';
+import { SeoulRoads } from './seoul-roads.js';
+import { SeoulHeritage, CATEGORY_COLOURS } from './seoul-heritage.js';
+import { SeoulBuildings } from './seoul-buildings.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa9c4e4);
+scene.fog = new THREE.Fog(0xa9c4e4, 30000, 140000);
+scene.add(new THREE.HemisphereLight(0xcfe2ff, 0x5a5748, 1.1));
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.6);
+sun.position.set(-0.75, 0.62, 0.45);          // from the south-west, 32 degrees high
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1.5, 200000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.enableDamping = true;
+
+// Named views: camera position and target in world metres (x east, y up, z south).
+const VIEWS = {
+  '도심·남산': [[1500, 2600, 9000], [1200, 150, 700]],
+  '북한산':    [[4500, 1900, -3500], [300, 500, -9500]],
+  '관악산':    [[-500, 1800, 6500], [0, 350, 12000]],
+  '한강 잠실': [[9000, 1500, 8500], [8500, 0, 4500]],
+  '서울 전역': [[0, 30000, 30000], [0, 0, 1000]],
+  '성산 분기점': [[-8250, 95, 1050], [-7850, 14, 720]],
+  '내부순환로 고가': [[-3945, 128, -1060], [-3770, 38, -1310]],
+  '남산1호터널': [[2140, 88, 2860], [2098, 69, 2756]],
+  '강남 전경': [[4300, 2600, 12600], [5600, 20, 7000]],
+  '강남역·테헤란로': [[4250, 330, 8250], [4900, 40, 7500]],
+  '코엑스': [[6750, 300, 6650], [7250, 60, 6050]],
+  '대치 은마': [[7500, 260, 8100], [7950, 30, 7550]],
+  '강남 골목': [[4560, 52, 7830], [4640, 30, 7730]],
+  '잠실 전경': [[9300, 2400, 11200], [10600, 20, 6000]],
+  '롯데월드타워': [[10350, 430, 7000], [11050, 250, 6120]],
+  '롯데월드·석촌호수': [[10850, 320, 7550], [10900, 40, 6450]],
+  '종합운동장': [[8050, 400, 6560], [8470, 15, 5900]],
+  '잠실 아파트': [[9250, 340, 6750], [9650, 40, 6050]],
+  '올림픽공원': [[12650, 430, 6250], [13250, 15, 5560]],
+  '서초 전경': [[3200, 2800, 14500], [3400, 20, 8200]],
+  '서초 법조단지': [[2150, 380, 8950], [2750, 30, 8000]],
+  '서초 삼성타운': [[3500, 360, 8550], [4250, 60, 7800]],
+  '반포': [[1300, 420, 7750], [2100, 30, 6700]],
+  '방배 골목': [[960, 70, 8300], [1060, 20, 8160]],
+  '양재': [[4900, 330, 12050], [5600, 40, 11200]],
+  '예술의전당': [[3650, 280, 9250], [3120, 40, 9820]],
+  '종로 전경': [[1800, 2200, 3800], [700, 60, -1900]],
+  '북촌 한옥마을': [[820, 150, -1520], [640, 60, -1700]],
+  '북촌 골목': [[700, 75, -1640], [640, 62, -1700]],
+  '익선동·인사동': [[1250, 160, -560], [950, 30, -700]],
+  '서촌': [[-450, 170, -1100], [-650, 40, -1300]],
+  '광화문·세종대로': [[300, 260, -150], [-50, 30, -480]],
+  '대학로': [[2400, 230, -1450], [2150, 50, -1650]],
+  '창신동 경사지': [[3300, 220, -800], [2950, 60, -950]],
+  '평창동': [[-300, 520, -4300], [-650, 150, -4950]],
+  '중구 전경': [[1500, 2400, 4300], [1500, 40, 700]],
+  '시청·소공동': [[-330, 150, 420], [40, 30, 130]],
+  '명동': [[1150, 330, 1150], [700, 30, 560]],
+  '을지로·세운상가': [[1900, 300, 560], [1500, 20, -50]],
+  '남대문시장': [[330, 220, 1180], [40, 30, 880]],
+  '서울역': [[-330, 95, 1590], [-520, 32, 1420]],
+  'DDP': [[3150, 230, 420], [2850, 15, 60]],
+  '남산·N서울타워': [[1500, 420, 1250], [957, 330, 1813]],
+  '장충동': [[2950, 330, 1450], [2500, 60, 1050]],
+  '신당동': [[3950, 260, 420], [3600, 20, 60]],
+  '약수·다산 경사지': [[3400, 330, 1600], [3050, 70, 1150]],
+  '용산구 전경': [[300, 2600, 7500], [300, 40, 4000]],
+  '용산역·아이파크몰': [[-500, 260, 4650], [-1100, 30, 4200]],
+  '용산역 선로': [[-1450, 120, 4550], [-1120, 20, 4200]],
+  '용산전자상가': [[-1300, 220, 3350], [-1250, 15, 3800]],
+  '한강로 주상복합': [[-250, 200, 5000], [-850, 60, 4500]],
+  '국립중앙박물관': [[250, 150, 5220], [250, 20, 4840]],
+  '전쟁기념관': [[-15, 120, 3770], [-20, 15, 3400]],
+  '이태원': [[1550, 160, 4050], [1500, 30, 3700]],
+  '한남동': [[2700, 260, 4000], [2250, 40, 3400]],
+  '후암동·해방촌 경사지': [[150, 300, 2850], [450, 90, 2200]],
+  '이촌동 한강변': [[-300, 280, 6200], [-100, 40, 5400]],
+  '청파동·남영동': [[-500, 240, 2550], [-1000, 40, 2000]],
+  '효창동·용문동': [[-1100, 240, 3400], [-1500, 30, 2800]],
+  '영등포구 전경': [[-6000, 3200, 10500], [-6000, 30, 5600]],
+  '여의도 한강 원경': [[-3300, 260, 2700], [-4400, 110, 4700]],
+  '여의도 금융지구': [[-3750, 330, 5350], [-4480, 130, 4580]],
+  'IFC·파크원': [[-4950, 170, 4850], [-4470, 150, 4600]],
+  '63스퀘어': [[-2900, 150, 4850], [-3282, 115, 5291]],
+  '국회의사당': [[-5375, 70, 4225], [-5585, 28, 3955]],
+  'KBS·FKI타워': [[-4700, 250, 5350], [-5200, 70, 4900]],
+  '영등포역·타임스퀘어': [[-5850, 300, 6200], [-6350, 25, 5650]],
+  '문래동 철공소 골목': [[-7250, 110, 6230], [-7430, 8, 5930]],
+  '당산동': [[-6500, 320, 4900], [-7000, 30, 4300]],
+  '양평동': [[-7600, 300, 5050], [-8000, 30, 4500]],
+  '선유도': [[-6450, 300, 3150], [-6850, 5, 2680]],
+  '신길뉴타운': [[-5550, 330, 7900], [-5980, 40, 7350]],
+  '대림동': [[-6850, 220, 8700], [-7100, 12, 8300]],
+  '도림동': [[-6350, 240, 6950], [-6600, 15, 6500]],
+  '구로구 전경': [[-6800, 3600, 13800], [-10500, 40, 8000]],
+  '구로디지털단지(G밸리)': [[-7920, 380, 10050], [-7270, 40, 9200]],
+  '신도림역·디큐브시티': [[-7080, 330, 7170], [-7930, 60, 6520]],
+  '고척스카이돔': [[-9337, 170, 8108], [-9757, 25, 7688]],
+  '고척스카이돔 지붕': [[-9757, 560, 7888], [-9757, 0, 7688]],
+  '구로역': [[-7939, 260, 7657], [-8389, 20, 7107]],
+  '가리봉동': [[-7570, 220, 9880], [-7950, 15, 9400]],
+  '구로시장·구로구청': [[-7850, 200, 9100], [-8200, 15, 8650]],
+  '개봉동': [[-10220, 200, 8520], [-10600, 10, 8100]],
+  '오류동': [[-11420, 200, 8520], [-11800, 10, 8100]],
+  '항동': [[-12900, 380, 10400], [-13500, 30, 9700]],
+  '구로역·차량기지 (철도)': [[-8560, 150, 6820], [-8400, 8, 7150]],
+  '구로역 남쪽 입체교차 (철도)': [[-8380, 120, 7920], [-8700, 12, 7700]],
+  '2호선 고가 (도림천)': [[-6520, 130, 8870], [-6850, 12, 8750]],
+  '안양천철교·구일역': [[-9310, 70, 8180], [-9550, 10, 7920]],
+  '신도림역 승강장': [[-7340, 95, 6720], [-7600, 14, 6500]],
+  '금천구 전경': [[-5200, 4200, 16500], [-6900, 40, 11800]],
+  'G밸리 가산디지털단지역': [[-7700, 420, 10650], [-8200, 40, 9900]],
+  'G밸리 3단지 지식산업센터': [[-9300, 380, 10200], [-8650, 40, 9500]],
+  '가산 아울렛(현대·마리오·W몰)': [[-7600, 220, 10250], [-7950, 30, 9920]],
+  '독산역·독산1동': [[-7300, 300, 11750], [-7777, 20, 11255]],
+  '금천구청·금나래아트홀': [[-6950, 170, 12560], [-7240, 35, 12290]],
+  '안양천·경부선(금천구청역)': [[-8250, 300, 13000], [-7700, 15, 12500]],
+  '독산동 주거지': [[-6150, 220, 11000], [-6500, 30, 10600]],
+  '시흥동 은행나무·시흥행궁터': [[-5800, 180, 13250], [-6120, 35, 12910]],
+  '시흥유통상가': [[-6150, 260, 14950], [-6520, 25, 14550]],
+  '호암산 전경': [[-6200, 700, 13400], [-4500, 300, 13000]],
+  '호압사': [[-4690, 275, 12860], [-4600, 240, 12765]],
+  '호암산성 한우물': [[-4930, 350, 13540], [-4862, 320, 13455]],
+};
+const params = new URLSearchParams(location.search);
+function go(name) {
+  const [p, t] = VIEWS[name];
+  camera.position.set(...p); controls.target.set(...t); controls.update();
+}
+for (const name of Object.keys(VIEWS)) {
+  const b = document.createElement('button');
+  b.textContent = name; b.onclick = () => go(name);
+  document.getElementById('views').appendChild(b);
+}
+go(params.get('view') || '도심·남산');
+
+const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(), baseUrl: '../output/glb/' });
+window.terrain = terrain;                      // for inspection from the console
+window.viewer = { renderer, scene, camera, controls, go };
+
+// ?at=E,N (EPSG:5186 easting,northing) flies to a road location, e.g. a row of output/roads/fixed_places.csv
+const at = params.get('at');
+if (at) {
+  const [e, n] = at.split(',').map(Number), x = e - 198000, z = -(n - 552000);
+  let tries = 0;
+  const fly = () => {
+    const h = terrain.heightAt(x, z);
+    if (h == null && tries++ < 40) return setTimeout(fly, 250);
+    const y = h ?? 50;
+    controls.target.set(x, y, z); camera.position.set(x + 45, y + 70, z + 70); controls.update();
+  };
+  fly();
+}
+
+// Roads: ?roads=glb_site_ramp shows one test site instead of the whole city
+let roads = null;
+SeoulRoads.load({ scene, loader: new GLTFLoader(), baseUrl: '../output/roads/' + (new URLSearchParams(location.search).get('roads') || 'glb') + '/' })
+  .then((r) => { roads = r; window.roads = r; }).catch((e) => console.warn('no road tiles:', e.message));
+
+// District (gu) outlines and names, draped on the terrain. Toggle with the button.
+const districts = new THREE.Group();
+districts.visible = new URLSearchParams(location.search).has('districts');
+scene.add(districts);
+fetch('../output/glb/' + terrain.manifest.districts).then((r) => r.json()).then((list) => {
+  const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false });
+  for (const d of list) {
+    for (const ring of d.rings) {
+      const geometry = new THREE.BufferGeometry().setFromPoints(ring.map(([x, y, z]) => new THREE.Vector3(x, y + 8, z)));
+      const line = new THREE.LineLoop(geometry, lineMaterial);
+      line.renderOrder = 5;
+      districts.add(line);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '600 34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,16,22,.85)'; ctx.strokeText(d.name, 128, 32);
+    ctx.fillStyle = '#fff'; ctx.fillText(d.name, 128, 32);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false }));
+    sprite.position.set(d.label[0], d.label[1] + 350, d.label[2]);
+    sprite.scale.set(2200, 550, 1);
+    sprite.renderOrder = 6;
+    districts.add(sprite);
+  }
+});
+const toggle = document.createElement('button');
+toggle.textContent = '구 경계';
+toggle.onclick = () => { districts.visible = !districts.visible; };
+document.getElementById('views').appendChild(toggle);
+
+// Heritage layer (output/heritage). Click a building, tomb, wall or pin for its registry record.
+let heritage = null;
+const CAT = { A: '궁궐·왕실', B: '왕릉·능묘', C: '성곽·군사', D: '선사·고대', E: '종교·제례', F: '근현대', G: '주거·조경·기타', N: '자연유산' };
+function flyTo(site) {
+  const [x0, z0, x1, z1] = site.bbox_world, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const r = Math.max(x1 - x0, z1 - z0, 60), y = site.anchor_world[1];
+  camera.position.set(cx + r * 0.55, y + r * 0.75, cz + r * 0.95); controls.target.set(cx, y, cz); controls.update();
+}
+SeoulHeritage.load({ scene, GLTFLoader, baseUrl: '../output/heritage/' }).then((h) => {
+  heritage = h; window.heritage = h;
+  const list = document.getElementById('sitelist'); list.textContent = '';
+  const sorted = [...h.sites()].sort((a, b) => (a.category + a.name).localeCompare(b.category + b.name, 'ko'));
+  for (const s of sorted) {
+    const d = document.createElement('div'); d.className = 's';
+    d.innerHTML = `<i style="background:#${(CATEGORY_COLOURS[s.category] || 0xffffff).toString(16).padStart(6, '0')}"></i>${s.name}`;
+    d.title = `${CAT[s.category] || ''} · 삼각형 ${s.triangles.toLocaleString()} · 부재 ${s.features}`;
+    d.onclick = () => flyTo(s); list.appendChild(d);
+  }
+  const want = params.get('site');
+  if (want) { const s = h.sites().find((x) => x.code === want); if (s) flyTo(s); }
+  for (const [label, obj] of [['유산 레이어', [h.group, h.propGroup]], ['유산 위치 핀', [h.pins]], ['사라진 유산(역사 레이어)', [h.historical]]]) {
+    const b = document.createElement('button'); b.textContent = label;
+    const sync = () => b.classList.toggle('off', !obj[0].visible); sync();
+    b.onclick = () => { for (const o of obj) o.visible = !o.visible; sync(); };
+    document.getElementById('views').appendChild(b);
+  }
+}).catch((e) => { console.warn('no heritage layer:', e.message); document.getElementById('sitelist').textContent = '유산 레이어 없음'; });
+
+// Building layers, one per district: [label, folder under output/]. A district is added with one line here (and
+// its views in VIEWS above); a folder without a manifest is skipped. ?buildings=0 turns them off.
+// Click a building for its database record.
+// A graded sky as environment map, only for building materials whose manifest entry asks for reflections ("env":
+// the glass and metal of redesigned landmarks). Nothing else in the scene uses it.
+let _skyEnv = null;
+function skyEnvMap() {
+  if (_skyEnv) return _skyEnv;
+  const geo = new THREE.SphereGeometry(50, 32, 16), pos = geo.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 50, t = Math.pow(Math.max(0, y), 0.6);
+    col.push(...(y < -0.02 ? [0.30, 0.31, 0.29] : [0.86 - 0.58 * t, 0.90 - 0.44 * t, 0.95 - 0.12 * t]));
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const pm = new THREE.PMREMGenerator(renderer);
+  _skyEnv = pm.fromScene(s).texture; pm.dispose();
+  return _skyEnv;
+}
+const BUILDING_LAYERS = [
+  ['강남구', '../output/buildings/'],
+  ['잠실권역', '../output/buildings_jamsil/'],
+  ['서초구', '../output/buildings_seocho/'],
+  ['종로구', '../output/buildings_jongno/'],
+  ['중구', '../output/buildings_junggu/'],
+  ['용산구', '../output/buildings_yongsan/'],
+  ['영등포구', '../output/buildings_yeongdeungpo/'],
+  ['구로구', '../output/buildings_guro/'],
+  ['구로구 철도', '../output/rail_guro/'],
+  ['금천구', '../output/buildings_geumcheon/'],
+  ['금천구 철도·유적·산림', '../output/scene_geumcheon/'],   // not buildings: the same tile format (sbg/scene_geumcheon.py)
+];
+const buildingLayers = [];
+let buildings = null;                           // the first layer that loaded (kept for the console)
+if (params.get('buildings') !== '0') {
+  const btn = document.createElement('button'); btn.textContent = '건물';
+  btn.onclick = () => {
+    const show = !buildingLayers.some((b) => b.group.visible);
+    for (const b of buildingLayers) { b.group.visible = show; if (b.treeGroup) b.treeGroup.visible = show; }
+    btn.classList.toggle('off', !show);
+  };
+  (async () => {                                // one after another: later layers reuse the first one's textures
+    for (const [label, baseUrl] of BUILDING_LAYERS) {
+      try {
+        const b = await SeoulBuildings.load({ scene, GLTFLoader, baseUrl, sharedMaterials: buildings && buildings.materials, envMap: skyEnvMap() });
+        b.label = label; buildingLayers.push(b);
+        buildings = buildings || b; window.buildings = buildings; window.buildingLayers = buildingLayers;
+        if (!btn.isConnected) document.getElementById('views').appendChild(btn);
+      } catch (e) { console.warn('no building layer ' + label + ':', e.message); }
+    }
+  })();
+}
+const SOURCE = { register: '건축물대장', osm_tag: 'OSM 태그', from_floors: '층수에서 환산', from_height: '높이에서 환산',
+                 neighbours: '주변 건물로 추정', default: '유형 기본값(추정)', inferred: '추정', parent: '상위 건물',
+                 landmark_reference: '랜드마크 참고값', landmark_estimate: '랜드마크 추정값',
+                 survey_2018: '서울시 건물 조사 2018', hanok_model: '한옥 모형의 용마루 높이(추정)' };
+const CONF = { A: 'A 대장·주소 직접 대조', B: 'B 대장(단지·보간 대조) 또는 OSM 태그', C: 'C 추정 속성', D: 'D 추정 외곽(사각형)' };
+function showBuilding(hit) {
+  const b = hit.info, esc = (t) => String(t ?? '-').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  if (b.scene) {                                // a feature of a scene layer (rail, heritage remains, trails...), not a building
+    info.innerHTML = `<span class="x" onclick="this.parentNode.style.display='none'">✕</span>
+      <h2>${esc(b.name)}</h2><div class="k">${esc(b.category)} · ${esc(b.district)} · ${esc(hit.id)}</div>
+      ${b.heritage ? `<div><span class="k">유산</span> ${esc(b.heritage)}</div>` : ''}
+      ${b.status ? `<div><span class="k">상태</span> ${esc(b.status)}</div>` : ''}
+      <div><span class="k">위치 근거</span> ${esc(b.position)}</div>
+      <div class="k" style="margin-top:4px">${esc(b.note)}</div>`;
+    info.style.display = 'block';
+    return;
+  }
+  info.innerHTML = `<span class="x" onclick="this.parentNode.style.display='none'">✕</span>
+    <h2>${esc(b.name || b.category)}</h2><div class="k">${esc(b.category)} · ${esc(b.district)} · ${esc(hit.id)}</div>
+    <div><span class="k">용도</span> ${esc(b.usage)} <span class="k">(${esc(SOURCE[b.usage_source] || b.usage_source)})</span></div>
+    <div><span class="k">층수</span> 지상 ${esc(b.floors)}${b.basements ? ' / 지하 ' + esc(b.basements) : ''} <span class="k">(${esc(SOURCE[b.floors_source] || b.floors_source)})</span></div>
+    <div><span class="k">높이</span> ${esc(b.height_m)} m <span class="k">(${esc(SOURCE[b.height_source] || b.height_source)})</span> · 지반 ${esc(b.ground_m)} m</div>
+    <div><span class="k">사용승인</span> ${esc(b.year)} · <span class="k">외곽</span> ${esc(b.area_m2)} ㎡ (${{ osm_footprint: 'OSM 도형', clsm_footprint: 'CLSM 영상 판독 도형', survey_point: '추정 사각형(2018 조사 중심점·면적)', register_point: '추정 사각형(대장 좌표)' }[b.source_type] || '추정 사각형'})</div>
+    ${b.address ? `<div><span class="k">대장 주소</span> ${esc(b.address)} <span class="k">(${esc(b.match)})</span></div>` : ''}
+    ${b.retail_floors ? `<div><span class="k">상가 층</span> ${esc(b.retail_floors)}</div>` : ''}
+    ${b.moved ? `<div><span class="k">위치 보정</span> 도로 모형과 겹쳐 동 ${esc(b.moved.east_m)} m, 북 ${esc(b.moved.north_m)} m 이동 (지도 위치에서 ${esc(b.moved.distance_m)} m)</div>` : ''}
+    <div><span class="k">신뢰도</span> ${esc(CONF[b.confidence] || b.confidence)}</div>
+    <div class="k" style="margin-top:4px">${b.geometry === 'hanok'
+      ? '한옥: 건축물대장의 목구조·기와지붕 기록으로 판별. 외곽은 자료값, 지붕 형식(OSM 태그가 없으면 팔작·맞배)·칸·기단·처마는 모형의 추정입니다.'
+      : String(b.geometry).startsWith('landmark:')
+      ? '랜드마크 전용 형상: 위치·외곽·높이는 자료값이고 지붕·좌석·상부 형태 등 세부는 모형의 가정입니다.'
+      : `외관(${esc(b.style)})은 건물 유형의 일반형이며 실제 입면이 아닙니다.`}</div>`;
+  info.style.display = 'block';
+}
+
+const info = document.getElementById('info');
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = heritage ? heritage.pick(ray) : null;
+  if (!hit || !hit.item) {
+    info.style.display = 'none';
+    Promise.all(buildingLayers.filter((b) => b.group.visible).map((b) => b.pick(ray))).then((hits) => {
+      const near = (h) => h.point.distanceTo(camera.position);
+      const best = hits.filter((h) => h && h.info).sort((a, b) => near(a) - near(b))[0];
+      if (best) showBuilding(best);
+    });
+    return;
+  }
+  const r = hit.item, f = hit.feature, m = r.model || {};
+  const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  info.innerHTML = `<span class="x" onclick="this.parentNode.style.display='none'">✕</span>
+    <h2>${esc(r.name)}</h2><div class="k">${esc(r.designation)} · ${esc(CAT[r.category] || r.category)} · ${esc(r.id)}</div>
+    <div><span class="k">시대</span> ${esc(r.era_text || r.period)}</div>
+    <div><span class="k">위치</span> ${esc(r.district)} ${r.lonlat ? r.lonlat.map((v) => v.toFixed(5)).join(', ') : ''}</div>
+    ${r.boundary ? `<div><span class="k">부지</span> ${Math.round(r.boundary.area_m2).toLocaleString()} ㎡ (OSM)${r.boundary.official_area_m2 ? ` · 공식 ${Math.round(r.boundary.official_area_m2).toLocaleString()} ㎡` : ''}</div>` : ''}
+    <div><span class="k">모델</span> ${esc(m.status)} · 신뢰도 ${esc(r.confidence)}</div>
+    ${f ? `<div><span class="k">선택한 부재</span> ${esc(f.name || f.kind)} (${esc(f.kind)}${f.osm ? ', OSM ' + esc(f.osm) : ''})</div>` : ''}
+    ${hit.site && hit.site !== r ? `<div><span class="k">소속</span> ${esc(hit.site.name)}</div>` : ''}
+    <div style="margin-top:4px">${esc(r.state_note)}</div>
+    <div style="margin-top:4px"><a href="${esc(r.source)}" target="_blank" rel="noopener">국가유산청 공식 기록</a></div>`;
+  info.style.display = 'block';
+});
+
+// Simple driving mode: the "운전" button (or the G key) drops a car where the camera is looking.
+// W/S or Up/Down = gas/reverse, A/D or Left/Right = steer, Shift = boost, Space = brake, Esc/G = leave.
+// The car stands on the highest road surface or terrain within a step of its wheels (so it climbs ramps onto
+// elevated roads, drives through tunnels and falls off deck edges), and is pushed out of building footprints.
+const car = new THREE.Group();
+{
+  const paint = new THREE.MeshStandardMaterial({ color: 0xd9342b, roughness: 0.5, metalness: 0.3 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x20262c, roughness: 0.7 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); car.add(m); return m; };
+  add(new THREE.BoxGeometry(1.9, 0.7, 4.5), paint, 0, 0.75, 0);
+  add(new THREE.BoxGeometry(1.7, 0.6, 2.2), dark, 0, 1.4, -0.2);
+  for (const sx of [-0.95, 0.95]) for (const sz of [-1.4, 1.4]) {
+    const w = add(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 14), dark, sx, 0.38, sz); w.rotation.z = Math.PI / 2;
+  }
+  car.rotation.order = 'YXZ'; car.visible = false;
+  scene.add(car);
+}
+const drive = { on: false, heading: 0, speed: 0, y: 0, vy: 0, keys: new Set() };
+
+// Road surfaces: the upward-facing triangles of each shown road mesh, binned once into an 8 m grid (world xz).
+const STEP = 1.2, CELL = 8;                     // highest surface the wheels climb onto in one go; grid cell size
+const roadIndex = new WeakMap();
+function indexRoadMesh(mesh) {
+  const pos = mesh.geometry.attributes.position, idx = mesh.geometry.index, m = mesh.matrixWorld;
+  const n = idx ? idx.count / 3 : pos.count / 3, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const tris = [], cells = new Map(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (let t = 0; t < n; t++) {
+    const i = t * 3, get = (v, k) => v.fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(m);
+    get(a, 0); get(b, 1); get(c, 2);
+    e1.subVectors(b, a); e2.subVectors(c, a); e1.cross(e2);
+    if (Math.abs(e1.y) < 0.5 * e1.length()) continue;    // walls, barrier sides, pier faces: not drivable
+    const k = tris.length / 9;
+    tris.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    const x0 = Math.floor(Math.min(a.x, b.x, c.x) / CELL), x1 = Math.floor(Math.max(a.x, b.x, c.x) / CELL);
+    const z0 = Math.floor(Math.min(a.z, b.z, c.z) / CELL), z1 = Math.floor(Math.max(a.z, b.z, c.z) / CELL);
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const key = x * 100000 + z; let list = cells.get(key);
+      if (!list) cells.set(key, list = []); list.push(k);
+    }
+  }
+  const entry = { tris: new Float32Array(tris), cells };
+  roadIndex.set(mesh, entry);
+  return entry;
+}
+function roadHeights(x, z, out) {               // heights of every road surface right above/below (x, z)
+  if (!roads) return out;
+  const tile = roads.tiles.find((t) => t.shown && x >= t.x && x < t.x + roads.size && z >= t.z && z < t.z + roads.size);
+  if (!tile) return out;
+  const key = Math.floor(x / CELL) * 100000 + Math.floor(z / CELL);
+  tile.shown.traverse((o) => {
+    if (!o.isMesh || o.material !== roads.materials.ROAD_OPAQUE) return;
+    const { tris, cells } = roadIndex.get(o) || indexRoadMesh(o), list = cells.get(key);
+    if (list) for (const k of list) {
+      const p = k * 9, ax = tris[p], az = tris[p + 2], bx = tris[p + 3] - ax, bz = tris[p + 5] - az;
+      const cx = tris[p + 6] - ax, cz = tris[p + 8] - az, px = x - ax, pz = z - az, d = bx * cz - bz * cx;
+      if (d === 0) continue;
+      const u = (px * cz - pz * cx) / d, v = (bx * pz - bz * px) / d;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      out.push(tris[p + 1] + u * (tris[p + 4] - tris[p + 1]) + v * (tris[p + 7] - tris[p + 1]));
+    }
+  });
+  return out;
+}
+// Ground under (x, z) for wheels at height yRef: the highest road or terrain no more than STEP above them.
+// With nothing in reach (a steep hill, or the road tile not loaded in a tunnel) it falls back to the terrain.
+const _heights = [];
+function groundAt(x, z, yRef) {
+  _heights.length = 0; roadHeights(x, z, _heights);
+  const t = terrain.heightAt(x, z); if (t !== null) _heights.push(t);
+  let best = -Infinity;
+  for (const h of _heights) if (h <= yRef + STEP && h > best) best = h;
+  return best > -Infinity ? best : t;
+}
+
+// Buildings: footprint prisms of the building tiles near the car, from each layer's collision(tileId).
+const footprints = new Map();                   // layer label + tile id -> prisms with a bounding box, or 'loading'
+function nearbyPrisms(x, z, reach, out) {
+  for (const layer of buildingLayers) for (const t of layer.tiles) {
+    if (x < t.x - reach || x > t.x + layer.size + reach || z < t.z - reach || z > t.z + layer.size + reach) continue;
+    const key = layer.label + '/' + t.id, got = footprints.get(key);
+    if (got === undefined) {
+      footprints.set(key, 'loading');
+      layer.collision(t.id).then((list) => footprints.set(key, list.map(([id, base, top, ring]) => {
+        let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+        for (let i = 0; i < ring.length; i += 2) {
+          x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); z0 = Math.min(z0, ring[i + 1]); z1 = Math.max(z1, ring[i + 1]);
+        }
+        return { id, base, top, ring, x0, z0, x1, z1 };
+      }))).catch(() => footprints.set(key, []));
+    } else if (got !== 'loading') {
+      for (const p of got) if (x > p.x0 - reach && x < p.x1 + reach && z > p.z0 - reach && z < p.z1 + reach) out.push(p);
+    }
+  }
+  return out;
+}
+// Push a circle (x, z, r) at height y out of the prisms; returns the push [dx, dz] or null.
+function pushOut(x, z, r, y, prisms) {
+  let dx = 0, dz = 0, hit = false;
+  for (const p of prisms) {
+    if (y + 1.5 < p.base || y + 0.3 > p.top || x < p.x0 - r || x > p.x1 + r || z < p.z0 - r || z > p.z1 + r) continue;
+    const ring = p.ring, n = ring.length / 2;
+    let inside = false, best = Infinity, nx = 0, nz = 0;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const ax = ring[j * 2], az = ring[j * 2 + 1], bx = ring[i * 2], bz = ring[i * 2 + 1];
+      if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) inside = !inside;
+      const ex = bx - ax, ez = bz - az, len2 = ex * ex + ez * ez || 1;
+      const s = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / len2));
+      const qx = ax + ex * s - x, qz = az + ez * s - z, d = Math.hypot(qx, qz);
+      if (d < best) { best = d; nx = qx; nz = qz; }
+    }
+    if (!inside && best >= r) continue;
+    const len = best || 1e-6;                    // nearest edge point, as seen from the circle centre
+    const push = inside ? best + r : r - best, sgn = inside ? 1 : -1;
+    dx += nx / len * push * sgn; dz += nz / len * push * sgn; hit = true;
+  }
+  return hit ? [dx, dz] : null;
+}
+function insideAnyPrism(x, z, y, prisms) { return !!pushOut(x, z, 0.01, y, prisms); }
+const driveHud = document.createElement('div');
+driveHud.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;border-radius:8px;' +
+  'color:#fff;background:rgba(20,28,36,.78);display:none;text-align:center;pointer-events:none';
+driveHud.className = 'drive-hud';
+document.body.appendChild(driveHud);
+const uiToggle = document.getElementById('uiToggle');
+function setUiHidden(off) { document.body.classList.toggle('ui-off', off); uiToggle.textContent = off ? 'UI 켜기' : 'UI 끄기'; }
+uiToggle.onclick = () => { uiToggle.blur(); setUiHidden(!document.body.classList.contains('ui-off')); };
+addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setUiHidden(!document.body.classList.contains('ui-off')); });
+const driveButton = document.createElement('button');
+driveButton.textContent = '운전';
+function setDriving(on) {
+  drive.on = on; driveButton.classList.toggle('off', !on); car.visible = on;
+  driveHud.style.display = on ? 'block' : 'none'; controls.enabled = !on;
+  if (on) {
+    const dir = new THREE.Vector3().subVectors(controls.target, camera.position);
+    drive.heading = Math.atan2(dir.x, dir.z); drive.speed = 0;
+    car.position.set(controls.target.x, 0, controls.target.z);
+    const t = terrain.heightAt(car.position.x, car.position.z);
+    drive.y = groundAt(car.position.x, car.position.z, Math.max(t ?? -Infinity, controls.target.y)) ?? controls.target.y;
+    drive.vy = 0;
+  } else {
+    controls.target.copy(car.position); controls.update();
+  }
+}
+driveButton.onclick = () => { driveButton.blur(); setDriving(!drive.on); };
+document.getElementById('views').appendChild(driveButton);
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyG' && !e.repeat) return setDriving(!drive.on);
+  if (!drive.on) return;
+  if (e.code === 'Escape') return setDriving(false);
+  drive.keys.add(e.code); if (e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', (e) => drive.keys.delete(e.code));
+addEventListener('blur', () => drive.keys.clear());
+Object.assign(window.viewer, { car, drive, setDriving, groundAt, updateDrive: (dt) => updateDrive(dt) });   // for console inspection
+const _fwd = new THREE.Vector3(), _want = new THREE.Vector3(), _look = new THREE.Vector3(), _prisms = [];
+function updateDrive(dt) {
+  const k = drive.keys, down = (...codes) => codes.some((c) => k.has(c));
+  const boost = down('ShiftLeft', 'ShiftRight') ? 2.2 : 1;
+  const gas = (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0);
+  const steer = (down('KeyA', 'ArrowLeft') ? 1 : 0) - (down('KeyD', 'ArrowRight') ? 1 : 0);
+  const top = 28 * boost;                                   // m/s, about 100 km/h (220 with boost)
+  if (down('Space')) drive.speed -= Math.sign(drive.speed) * Math.min(Math.abs(drive.speed), 30 * dt);
+  else if (gas) drive.speed += gas * (gas > 0 ? 12 : 16) * dt;
+  else drive.speed -= Math.sign(drive.speed) * Math.min(Math.abs(drive.speed), 5 * dt);
+  drive.speed = THREE.MathUtils.clamp(drive.speed, -10, top);
+  drive.heading += steer * Math.min(Math.abs(drive.speed) / 6, 1) * Math.sign(drive.speed) * 1.6 / (1 + Math.abs(drive.speed) / 12) * dt;
+  _fwd.set(Math.sin(drive.heading), 0, Math.cos(drive.heading));
+  car.position.addScaledVector(_fwd, drive.speed * dt);
+  // buildings: three circles along the car; a hit pushes the car out and bounces it back
+  _prisms.length = 0; nearbyPrisms(car.position.x, car.position.z, 40, _prisms);
+  let crashed = false;
+  for (const off of [1.5, 0, -1.5]) {
+    const push = pushOut(car.position.x + _fwd.x * off, car.position.z + _fwd.z * off, 1.0, drive.y, _prisms);
+    if (!push) continue;
+    car.position.x += push[0]; car.position.z += push[1];
+    if ((push[0] * _fwd.x + push[1] * _fwd.z) * drive.speed < 0) crashed = true;
+  }
+  if (crashed) { drive.speed *= -0.25; drive.crashAt = performance.now(); }
+  // ground: road decks and terrain; small drops are followed, bigger ones are a fall under gravity
+  const gAt = (d) => groundAt(car.position.x + _fwd.x * d, car.position.z + _fwd.z * d, drive.y);
+  const h0 = gAt(0), hf = gAt(1.6), hb = gAt(-1.6);
+  if (h0 !== null) {
+    if (drive.y - h0 < Math.max(0.3, Math.abs(drive.speed) * dt * 0.4) && drive.vy <= 0) {
+      drive.y = h0 > drive.y ? drive.y + (h0 - drive.y) * Math.min(1, dt * 20) : h0; drive.vy = 0;
+    } else {
+      drive.vy -= 9.8 * dt; drive.y += drive.vy * dt;
+      if (drive.y <= h0) { drive.y = h0; drive.vy = 0; }
+    }
+  }
+  car.position.y = drive.y;
+  car.rotation.y = drive.heading;
+  car.rotation.x = hf !== null && hb !== null && drive.vy === 0 ? -Math.atan2(hf - hb, 3.2) : car.rotation.x;
+  // chase camera: behind and above, pulled in front of any building between it and the car
+  _want.copy(car.position).addScaledVector(_fwd, -14 - Math.abs(drive.speed) * 0.25); _want.y += 6 + drive.speed * 0.05;
+  for (let s = 0.15; s <= 1.001; s += 0.085) {
+    const x = car.position.x + (_want.x - car.position.x) * s, z = car.position.z + (_want.z - car.position.z) * s;
+    const y = car.position.y + (_want.y - car.position.y) * s;
+    if (insideAnyPrism(x, z, y - 1, _prisms)) { _want.set(x, y, z).lerp(car.position, 0.12); break; }
+  }
+  const minY = (groundAt(_want.x, _want.z, _want.y) ?? -1e9) + 1.5;
+  _want.y = Math.max(_want.y, minY);
+  const over = terrain.heightAt(_want.x, _want.z);       // in a tunnel (road under the hill): stay under it
+  const below = over !== null && over > drive.y + 3 ? groundAt(_want.x, _want.z, drive.y + 1) : null;
+  if (below !== null && below < over - 2) _want.y = Math.min(_want.y, Math.max(over - 1, drive.y + 2.5));
+  camera.position.lerp(_want, 1 - Math.exp(-dt * 5));
+  _look.copy(car.position).addScaledVector(_fwd, 6); _look.y += 2;
+  camera.lookAt(_look);
+  driveHud.textContent = `${Math.abs(drive.speed * 3.6).toFixed(0)} km/h${drive.speed < -0.5 ? ' (후진)' : ''}` +
+    `${performance.now() - (drive.crashAt || -1e9) < 1200 ? '  💥 충돌' : ''}   ·   W/S 가속·후진  A/D 조향  Shift 부스트  Space 브레이크  G/Esc 종료`;
+}
+
+const hud = document.getElementById('hud');
+let frames = 0, last = performance.now(), fps = 0;
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+let lastFrame = performance.now();
+renderer.setAnimationLoop(() => {
+  const nowMs = performance.now(), dt = Math.min((nowMs - lastFrame) / 1000, 0.1); lastFrame = nowMs;
+  if (drive.on) updateDrive(dt); else controls.update();
+  terrain.update(camera);
+  if (roads) roads.update(camera);
+  if (heritage) heritage.update(camera);
+  for (const b of buildingLayers) b.update(camera);
+  renderer.render(scene, camera);
+  if (++frames % 30 === 0) {
+    const now = performance.now(); fps = 30000 / (now - last); last = now;
+    const c = terrain.count(), ground = terrain.heightAt(controls.target.x, controls.target.z);
+    hud.textContent =
+      `타일 메시 ${c.meshes}  삼각형 ${(c.triangles / 1e3).toFixed(0)}k (그려진 ${(renderer.info.render.triangles / 1e3).toFixed(0)}k)\n` +
+      `내려받은 파일 ${c.loaded}  대기 ${c.queued}  캐시 ${c.cached}  실패 ${c.failed}\n` +
+      (roads ? (() => { const r = roads.count(); return `도로 삼각형 ${(r.triangles / 1e3).toFixed(0)}k  LOD ${JSON.stringify(r.lods)}  대기 ${r.queued}  실패 ${r.failed}\n`; })() : '') +
+      (heritage ? (() => { const r = heritage.count(); return `유산 삼각형 ${(r.triangles / 1e3).toFixed(0)}k  인스턴스 ${r.instances}  LOD ${JSON.stringify(r.lods)}  대기 ${r.queued}  실패 ${r.failed}\n`; })() : '') +
+      (buildingLayers.length ? (() => {
+        const sum = { triangles: 0, queued: 0, failed: 0, lods: { far: 0, 0: 0, 1: 0 } };
+        for (const b of buildingLayers) {
+          const r = b.count(); sum.triangles += r.triangles; sum.queued += r.queued; sum.failed += r.failed;
+          for (const k of Object.keys(sum.lods)) sum.lods[k] += r.lods[k];
+        }
+        return `건물 삼각형 ${(sum.triangles / 1e3).toFixed(0)}k  LOD ${JSON.stringify(sum.lods)}  대기 ${sum.queued}  실패 ${sum.failed}\n`;
+      })() : '') +
+      `${fps.toFixed(0)} fps   화면 중심 지면 고도 ${ground === null ? '-' : ground.toFixed(1) + ' m'}   드로우콜 ${renderer.info.render.calls}`;
+  }
+});
+</script>
+</body>
+</html>

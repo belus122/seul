@@ -1,0 +1,826 @@
+{
+  "district": {
+    "name": "서초구",
+    "name_en": "Seocho-gu",
+    "osm_relation": 2414779,
+    "sigungu_code": "11650",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district seocho."
+  },
+  "id_prefix": "SC",
+  "paths": {
+    "data": "data/buildings_seocho",
+    "out": "output/buildings_seocho",
+    "docs": "docs/buildings/seocho",
+    "overrides": "config/building_overrides_seocho.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '서초'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "60000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "서초"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_seocho.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 서초구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4240,126.9760,37.5300,127.1010];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/seocho_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "sbiz_shops",
+      "kind": "get",
+      "title": "소상공인시장진흥공단 상가(상권)정보 2026-09 (공공데이터포털 15083033). 강남구와 같은 파일",
+      "url": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000007751774&fileDetailSn=1&insertDataPrcus=N",
+      "referer": "https://www.data.go.kr/data/15083033/fileData.do",
+      "file": "data/raw/buildings/sbiz_shops/sbiz_shops_20260930.zip",
+      "license": "이용허락범위 제한 없음 (공공데이터포털 표기)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 서초구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602414779)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/seocho_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "clsm_shp",
+      "kind": "zip_member",
+      "title": "CLSM 동아시아 건물 도형 (Shi et al. 2024, 위성영상 판독 + 기존 지도), 대한민국 shapefile",
+      "url": "https://zenodo.org/api/records/8174931/files/East_Asian_buildings.zip/content",
+      "member": "South Korea/South_Korea_build_final.shp",
+      "file": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+      "min_bytes": 5000,
+      "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.8174931). 일부 도형은 OpenStreetMap에서 온 것으로 보이므로 ODbL 출처 표시도 함께 한다"
+    },
+    {
+      "source": "clsm_shx",
+      "kind": "zip_member",
+      "title": "CLSM 동아시아 건물 도형 (Shi et al. 2024, 위성영상 판독 + 기존 지도), 대한민국 shapefile",
+      "url": "https://zenodo.org/api/records/8174931/files/East_Asian_buildings.zip/content",
+      "member": "South Korea/South_Korea_build_final.shx",
+      "file": "data/raw/buildings/clsm/South_Korea_build_final.shx",
+      "min_bytes": 5000,
+      "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.8174931). 일부 도형은 OpenStreetMap에서 온 것으로 보이므로 ODbL 출처 표시도 함께 한다"
+    },
+    {
+      "source": "clsm_dbf",
+      "kind": "zip_member",
+      "title": "CLSM 동아시아 건물 도형 (Shi et al. 2024, 위성영상 판독 + 기존 지도), 대한민국 shapefile",
+      "url": "https://zenodo.org/api/records/8174931/files/East_Asian_buildings.zip/content",
+      "member": "South Korea/South_Korea_build_final.dbf",
+      "file": "data/raw/buildings/clsm/South_Korea_build_final.dbf",
+      "min_bytes": 5000,
+      "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.8174931). 일부 도형은 OpenStreetMap에서 온 것으로 보이므로 ODbL 출처 표시도 함께 한다"
+    },
+    {
+      "source": "clsm_prj",
+      "kind": "zip_member",
+      "title": "CLSM 동아시아 건물 도형 (Shi et al. 2024, 위성영상 판독 + 기존 지도), 대한민국 shapefile",
+      "url": "https://zenodo.org/api/records/8174931/files/East_Asian_buildings.zip/content",
+      "member": "South Korea/South_Korea_build_final.prj",
+      "file": "data/raw/buildings/clsm/South_Korea_build_final.prj",
+      "min_bytes": 50,
+      "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.8174931). 일부 도형은 OpenStreetMap에서 온 것으로 보이므로 ODbL 출처 표시도 함께 한다"
+    },
+    {
+      "source": "clsm_cpg",
+      "kind": "zip_member",
+      "title": "CLSM 동아시아 건물 도형 (Shi et al. 2024, 위성영상 판독 + 기존 지도), 대한민국 shapefile",
+      "url": "https://zenodo.org/api/records/8174931/files/East_Asian_buildings.zip/content",
+      "member": "South Korea/South_Korea_build_final.cpg",
+      "file": "data/raw/buildings/clsm/South_Korea_build_final.cpg",
+      "min_bytes": 1,
+      "license": "CC BY 4.0 (Zenodo 10.5281/zenodo.8174931). 일부 도형은 OpenStreetMap에서 온 것으로 보이므로 ODbL 출처 표시도 함께 한다"
+    },
+    {
+      "source": "seoul_survey2018",
+      "kind": "post",
+      "title": "서울시 건물 태양에너지 등급도 2018 (서울 열린데이터광장 OA-15944): 건물 중심점·면적·층수·이름",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?&useCache=false",
+      "form": {
+        "infId": "OA-15944",
+        "seqNo": "",
+        "seq": "1",
+        "infSeq": "3"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-15944/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "elevator_buildings",
+      "kind": "datago_file",
+      "title": "한국승강기안전공단 승강기 설치 건물 좌표 목록 2025-12-12 (공공데이터포털 15156424): 건물명·도로명주소·경위도",
+      "public_data_pk": "15156424",
+      "public_data_detail_pk": "uddi:1e814849-40f9-4599-8c8d-a9ab7ecaf25a",
+      "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv",
+      "license": "이용허락범위 제한 없음 (공공데이터포털 표기)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장 포함)·공원·주차장·수목 도형, 서초구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.4240,126.9760,37.5300,127.1010];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];);out geom;",
+      "file": "data/raw/buildings/osm/seocho_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_seocho.csv",
+    "encoding": "cp949"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/seocho_buildings.json",
+    "min_area_m2": 12.0
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/seocho_dongs.json"
+  },
+  "sites": {
+    "beopjo": {
+      "title": "서초동 법조단지 (대법원·대검찰청·법원종합청사·국립중앙도서관, 교대역)",
+      "bounds": [
+        200000,
+        543500,
+        201500,
+        544500
+      ]
+    },
+    "samsung": {
+      "title": "서초동 업무지구 (삼성타운·강남대로 서측, 고층 업무·상업·이면 주거)",
+      "bounds": [
+        201500,
+        543500,
+        202500,
+        545000
+      ]
+    },
+    "banpo": {
+      "title": "반포동 (고속터미널·센트럴시티, 래미안퍼스티지·아크로리버파크·반포자이 대단지)",
+      "bounds": [
+        199000,
+        544500,
+        201500,
+        546000
+      ]
+    },
+    "jamwon": {
+      "title": "잠원동 (한강변 공동주택)",
+      "bounds": [
+        201000,
+        545500,
+        202500,
+        546500
+      ]
+    },
+    "bangbae": {
+      "title": "방배동 (저층 주거·카페골목·내방역)",
+      "bounds": [
+        198500,
+        543000,
+        199500,
+        544000
+      ]
+    },
+    "yangjae": {
+      "title": "양재동 (aT센터·현대차 본사·연구시설·양재 상권)",
+      "bounds": [
+        203000,
+        540000,
+        204000,
+        541500
+      ]
+    },
+    "umyeon": {
+      "title": "예술의전당·우면산 북사면",
+      "bounds": [
+        200500,
+        541500,
+        201500,
+        542500
+      ]
+    },
+    "naegok": {
+      "title": "내곡동 (신규 택지·녹지 인접 저층 주거)",
+      "bounds": [
+        205000,
+        538500,
+        206500,
+        540000
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "supreme_court",
+      "title": "대법원",
+      "name_contains": [
+        "대법원"
+      ],
+      "min_area_m2": 1000,
+      "style": "public",
+      "tint": [
+        0.9,
+        0.89,
+        0.86
+      ]
+    },
+    {
+      "key": "seoul_courts",
+      "title": "서울법원종합청사",
+      "name_contains": [
+        "서울법원종합청사"
+      ],
+      "min_area_m2": 1000,
+      "style": "public",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ]
+    },
+    {
+      "key": "sac_opera",
+      "title": "예술의전당 오페라하우스",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.78,
+        0.68
+      ],
+      "osm": [
+        "relation/8439129"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "height": 46.9,
+      "height_source": "register",
+      "floors": 5,
+      "floors_source": "register",
+      "rise_ratio": 0.34,
+      "roof_colour": [
+        0.4,
+        0.41,
+        0.43
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 서초동 700 일련번호 1023114152: 문화및집회시설 지상 5층 46.9 m, 건축면적 11,105 ㎡ (단지에서 가장 큰 동). 자동 대조가 음악당에 붙인 행을 수동으로 오페라하우스에 연결",
+        "estimates": "지붕 형태(원형 지붕의 솟음 비율 0.34)와 색은 가정"
+      }
+    },
+    {
+      "key": "sac_concert",
+      "title": "예술의전당 음악당",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.78,
+        0.68
+      ],
+      "osm": [
+        "way/303947127"
+      ],
+      "category": "cultural",
+      "height": 30.7,
+      "height_source": "register",
+      "floors": 4,
+      "floors_source": "register",
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 서초동 700 일련번호 1023114151: 문화및집회시설 지상 4층 30.709 m, 건축면적 6,203 ㎡ (두 번째로 큰 동). 수동 연결이며 대장에 동 이름이 없어 음악당이라는 대응은 면적 순서에 따른 판단"
+      }
+    },
+    {
+      "key": "express_terminal",
+      "title": "서울고속버스터미널",
+      "name_contains": [
+        "서울고속버스터미널"
+      ],
+      "min_area_m2": 5000,
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.77,
+        0.74
+      ]
+    },
+    {
+      "key": "jw_marriott",
+      "title": "JW 메리어트 호텔 서울",
+      "name_contains": [
+        "메리어트"
+      ],
+      "min_area_m2": 3000,
+      "style": "hotel",
+      "tint": [
+        0.78,
+        0.72,
+        0.64
+      ]
+    },
+    {
+      "key": "at_center",
+      "title": "양재 aT센터",
+      "name_contains": [
+        "aT센터"
+      ],
+      "min_area_m2": 3000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.56,
+        0.7,
+        0.8
+      ]
+    },
+    {
+      "key": "hyundai_hq",
+      "title": "현대자동차그룹 본사",
+      "name_contains": [
+        "현대자동차그룹",
+        "현대기아자동차빌딩"
+      ],
+      "min_area_m2": 2000,
+      "style": "tower_band",
+      "tint": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "key": "samsung_electronics",
+      "title": "삼성전자 서초사옥",
+      "name_contains": [
+        "삼성전자 서초사옥"
+      ],
+      "min_area_m2": 1000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.54,
+        0.66,
+        0.76
+      ]
+    },
+    {
+      "key": "samsung_cnt",
+      "title": "삼성물산 서초사옥",
+      "name_contains": [
+        "삼성물산 서초사옥"
+      ],
+      "min_area_m2": 500,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.56,
+        0.68,
+        0.78
+      ]
+    },
+    {
+      "key": "samsung_life",
+      "title": "삼성생명 서초타워",
+      "name_contains": [
+        "삼성생명 서초타워",
+        "삼성생명서초타워"
+      ],
+      "min_area_m2": 400,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.7,
+        0.78
+      ]
+    },
+    {
+      "key": "kyobo_tower",
+      "title": "교보타워",
+      "name_contains": [
+        "교보타워"
+      ],
+      "min_area_m2": 250,
+      "style": "office_grid_stone",
+      "tint": [
+        0.62,
+        0.34,
+        0.26
+      ]
+    },
+    {
+      "key": "gt_tower",
+      "title": "GT타워",
+      "name_contains": [
+        "GT타워"
+      ],
+      "min_area_m2": 800,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.66,
+        0.76
+      ]
+    },
+    {
+      "key": "boutique_monaco",
+      "title": "부띠크모나코",
+      "name_contains": [
+        "부띠크모나코"
+      ],
+      "min_area_m2": 800,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.46,
+        0.48,
+        0.5
+      ]
+    },
+    {
+      "key": "st_marys",
+      "title": "가톨릭대학교 서울성모병원",
+      "name_contains": [
+        "서울성모병원"
+      ],
+      "min_area_m2": 3000,
+      "style": "hospital",
+      "tint": [
+        0.88,
+        0.87,
+        0.84
+      ]
+    },
+    {
+      "key": "acrovista",
+      "title": "아크로비스타",
+      "name_contains": [
+        "아크로비스타"
+      ],
+      "min_area_m2": 1500,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.52,
+        0.54,
+        0.56
+      ]
+    },
+    {
+      "key": "seoul_courts_main",
+      "title": "서울법원종합청사 본관",
+      "osm": [
+        "way/230282417"
+      ],
+      "style": "public",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "category": "public",
+      "floors": 20,
+      "floors_source": "register",
+      "height": 78.9,
+      "height_source": "from_floors",
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 서초동 1701-1 일련번호 1023117048: 공공용시설 지상 20층·지하 2층, 연면적 97,137 ㎡ (1989), 높이 미기재 → 층수 × 3.9 m로 환산. 2018 서울시 건물 조사도 20층. 자동 대조가 4별관에 붙인 행을 수동으로 본관에 연결",
+        "estimates": "도형 전체(11,277 ㎡)를 20층으로 세웠다. 실제는 저층부 위에 고층부가 선 형태여서 부피가 과장된다(부분 볼륨 자료 없음)"
+      }
+    },
+    {
+      "key": "seoul_courts_annex4",
+      "title": "서울법원종합청사 4별관",
+      "osm": [
+        "way/589461274"
+      ],
+      "style": "public",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "category": "public",
+      "floors": 4,
+      "floors_source": "survey_2018",
+      "height": 16.5,
+      "height_source": "from_floors",
+      "reference": {
+        "height": "서울시 건물 조사 2018 (OA-15944) '서울법원종합청사3별관4별관' 4층. 자동 대조가 붙인 본관의 20층 행을 떼어 냄"
+      }
+    },
+    {
+      "key": "national_library",
+      "title": "국립중앙도서관 본관",
+      "osm": [
+        "way/256787242"
+      ],
+      "style": "public",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "category": "public",
+      "floors": 7,
+      "floors_source": "register",
+      "height": 28.2,
+      "height_source": "from_floors",
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 반포동 산60-1 일련번호 1023114131: 교육연구시설 지상 7층·지하 1층 (1988), 높이 미기재 → 층수 × 3.9 m로 환산. 자동 대조가 디지털도서관에 붙인 행을 수동으로 본관에 연결",
+        "estimates": "OSM 도형(12,148 ㎡)이 대장 건축면적(6,785 ㎡)보다 넓다. 도형 전체를 7층으로 세워 부피가 과장된다"
+      }
+    },
+    {
+      "key": "national_library_digital",
+      "title": "국립중앙도서관 디지털도서관",
+      "osm": [
+        "way/301887161"
+      ],
+      "style": "office_glass",
+      "tint": [
+        0.6,
+        0.72,
+        0.8
+      ],
+      "category": "public",
+      "floors": 3,
+      "floors_source": "register",
+      "height": 12.6,
+      "height_source": "register",
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 반포동 산60-1 일련번호 10231100190270 '디지털도서관': 지상 3층·지하 5층 12.6 m (2009)"
+      }
+    },
+    {
+      "key": "central_city",
+      "title": "센트럴시티 터미널동",
+      "osm": [
+        "way/356127040"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.8,
+        0.76,
+        0.7
+      ],
+      "category": "retail",
+      "floors": 5,
+      "floors_source": "landmark_estimate",
+      "height": 27.1,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "height": "대장(반포동 19-3, 일련번호 1023112036)은 단지 전체를 한 행(지상 32층 144.5 m)으로 적는다. 그 높이는 호텔 고층부(OSM 'JW 메리어트 호텔 서울' 32층 144 m)의 것이므로 터미널동에는 쓰지 않았다",
+        "estimates": "터미널동 5층 27.1 m는 판매시설 기본값에 따른 추정이다(실측·대장 값 없음)"
+      }
+    },
+    {
+      "key": "shinsegae_gangnam",
+      "title": "신세계백화점 강남점",
+      "osm": [
+        "way/159117108"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.82,
+        0.76,
+        0.66
+      ],
+      "category": "retail",
+      "floors": 10,
+      "floors_source": "osm_tag",
+      "height": 52.1,
+      "height_source": "from_floors",
+      "reference": {
+        "height": "OSM building:levels=10, 2018 서울시 건물 조사 '신세계백화점' 10층. 높이는 층수 × 5.0 m 환산. 자동 대조가 붙인 고속터미널 부속상가동(2층) 행을 떼어 냄"
+      }
+    },
+    {
+      "key": "acrovista_arcade",
+      "title": "아크로비스타 아케이드",
+      "osm": [
+        "way/1302318270"
+      ],
+      "style": "shop_glass",
+      "category": "commercial",
+      "floors": 4,
+      "floors_source": "landmark_estimate",
+      "height": 16.5,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "height": "2018 서울시 건물 조사는 아케이드와 A동을 한 건물(29층)로 적는다. OSM에는 A·B·C동 도형이 따로 있으므로 아케이드 도형은 저층부로 보고 4층 16.5 m로 두었다(추정)"
+      }
+    },
+    {
+      "key": "sarang_church",
+      "title": "사랑의교회",
+      "osm": [
+        "way/614152891"
+      ],
+      "style": "office_glass",
+      "tint": [
+        0.62,
+        0.72,
+        0.78
+      ],
+      "reference": {
+        "estimates": "유리 커튼월 외관이라는 일반적 지식에 따라 입면 양식과 색만 지정했다(미검증). 층수·높이는 대장 값"
+      }
+    }
+  ],
+  "blender_views": {
+    "seocho_overview": [
+      null,
+      [
+        3200,
+        2800,
+        14500
+      ],
+      [
+        3400,
+        20,
+        8200
+      ]
+    ],
+    "beopjo": [
+      "beopjo",
+      [
+        2150,
+        380,
+        8950
+      ],
+      [
+        2750,
+        30,
+        8000
+      ]
+    ],
+    "samsung_town": [
+      "samsung",
+      [
+        3500,
+        360,
+        8550
+      ],
+      [
+        4250,
+        60,
+        7800
+      ]
+    ],
+    "banpo": [
+      "banpo",
+      [
+        1300,
+        420,
+        7750
+      ],
+      [
+        2100,
+        30,
+        6700
+      ]
+    ],
+    "banpo_riverside": [
+      "banpo",
+      [
+        1700,
+        280,
+        5350
+      ],
+      [
+        1750,
+        30,
+        6450
+      ]
+    ],
+    "jamwon": [
+      "jamwon",
+      [
+        3000,
+        300,
+        5300
+      ],
+      [
+        3500,
+        30,
+        6100
+      ]
+    ],
+    "bangbae": [
+      "bangbae",
+      [
+        650,
+        220,
+        9050
+      ],
+      [
+        1050,
+        20,
+        8450
+      ]
+    ],
+    "bangbae_backstreet": [
+      "bangbae",
+      [
+        960,
+        70,
+        8300
+      ],
+      [
+        1060,
+        20,
+        8160
+      ]
+    ],
+    "yangjae": [
+      "yangjae",
+      [
+        4900,
+        330,
+        12050
+      ],
+      [
+        5600,
+        40,
+        11200
+      ]
+    ],
+    "sac_umyeon": [
+      "umyeon",
+      [
+        3650,
+        280,
+        9250
+      ],
+      [
+        3120,
+        40,
+        9820
+      ]
+    ],
+    "naegok": [
+      "naegok",
+      [
+        7150,
+        260,
+        13450
+      ],
+      [
+        7700,
+        40,
+        12800
+      ]
+    ]
+  },
+  "landmark_note": "Landmarks are matched by OSM name. Position and footprint are the mapped ones; floors and height come from the register where a row could be tied to the footprint (config/building_overrides_seocho.json lists the manual ties). Facade style and colour are set here from general knowledge of the building's appearance (unverified, not a reproduction).",
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn. A CLSM polygon is used only where it overlaps no OSM building (share of its own area below max_osm_overlap) and does not lie on the modelled carriageway."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory (centroid, footprint area, floors, name). Used for (1) floors and names of footprints with no register row, (2) an estimated rectangle of the surveyed area at the surveyed centroid where neither OSM nor CLSM has a footprint. Sites rebuilt since 2018 are excluded (renewal_guard)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "2018 survey points and CLSM polygons within buffer_m of an OSM building whose register row was approved in since_year or later are dropped: the site was rebuilt after those sources were made."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/seocho_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "note": "Generic planting (sbg/grounds.py): inside mapped complex / park outlines and on modelled sidewalks. Only OSM natural=tree and tree_row positions are mapped data.",
+    "max_distance_m": 800
+  }
+}

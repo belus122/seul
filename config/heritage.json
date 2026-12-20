@@ -1,0 +1,1217 @@
+{
+  "name": "SEOUL HERITAGE GENESIS",
+  "version": "1.0",
+  "overpass_url": "https://overpass-api.de/api/interpreter",
+  "osm_queries": {
+    "heritage": {
+      "note": "Every feature in Seoul that OSM marks as historic, heritage, city wall, palace/fortress, traditional building type, Buddhist temple or attraction. Geometry included.",
+      "query": "[out:json][timeout:600];area(3602297418)->.s;(nwr[\"historic\"](area.s);nwr[\"heritage\"](area.s);nwr[\"barrier\"=\"city_wall\"](area.s);nwr[\"castle_type\"](area.s);nwr[\"building\"~\"^(temple|shrine|palace|gate|gatehouse|city_gate|pagoda)$\"](area.s);nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"buddhist\"](area.s);nwr[\"tourism\"=\"attraction\"](area.s););out geom;"
+    }
+  },
+  "features_query": {
+    "note": "Built per run from the registry: one bounding box per heritage item (radius from 'sites', else default_radius_m). Everything a site model needs: buildings and parts, walls, water, paths, green areas.",
+    "default_radius_m": 70,
+    "boxes_per_request": 12,
+    "statements": [
+      "way[\"building\"]",
+      "relation[\"building\"]",
+      "way[\"building:part\"]",
+      "relation[\"building:part\"]",
+      "way[\"barrier\"]",
+      "nwr[\"historic\"]",
+      "way[\"natural\"~\"^(water|wood|scrub|grassland)$\"]",
+      "relation[\"natural\"=\"water\"]",
+      "nwr[\"man_made\"]",
+      "way[\"highway\"~\"^(footway|path|pedestrian|steps)$\"]",
+      "wr[\"leisure\"~\"^(park|garden)$\"]",
+      "wr[\"landuse\"~\"^(religious|cemetery|forest|grass|recreation_ground)$\"]",
+      "wr[\"tourism\"]",
+      "wr[\"amenity\"~\"^(place_of_worship|university|school)$\"]"
+    ]
+  },
+  "registry": {
+    "include": {
+      "gcode": [
+        "유적건조물",
+        "자연유산"
+      ],
+      "registered_exclude_mcode": [
+        "동산",
+        "동산(미술품)",
+        ""
+      ],
+      "artefact_in_situ_mcode": [
+        "석조",
+        "능묘조각",
+        "암벽조각"
+      ],
+      "artefact_exclude_holders": [
+        "박물관",
+        "미술관",
+        "대학교"
+      ]
+    },
+    "categories": {
+      "A": "궁궐 및 왕실 유적",
+      "B": "왕릉 및 능묘",
+      "C": "성곽 및 군사 유적",
+      "D": "선사시대 및 고대 유적",
+      "E": "종교 및 제례 유적",
+      "F": "근현대 역사문화유산",
+      "G": "전통 주거·조경·교통·기타 유적",
+      "N": "자연유산(명승·천연기념물)"
+    },
+    "periods": [
+      {
+        "id": "prehistoric",
+        "ko": "선사",
+        "until": -57,
+        "words": [
+          "구석기",
+          "신석기",
+          "청동기",
+          "선사"
+        ]
+      },
+      {
+        "id": "three_kingdoms",
+        "ko": "삼국",
+        "until": 676,
+        "words": [
+          "삼국",
+          "백제",
+          "고구려",
+          "한성"
+        ]
+      },
+      {
+        "id": "unified_silla",
+        "ko": "통일신라",
+        "until": 935,
+        "words": [
+          "통일신라",
+          "신라"
+        ]
+      },
+      {
+        "id": "goryeo",
+        "ko": "고려",
+        "until": 1392,
+        "words": [
+          "고려"
+        ]
+      },
+      {
+        "id": "joseon",
+        "ko": "조선",
+        "until": 1897,
+        "words": [
+          "조선",
+          "태조",
+          "세종",
+          "성종",
+          "숙종",
+          "영조",
+          "정조",
+          "순조",
+          "고종"
+        ]
+      },
+      {
+        "id": "korean_empire",
+        "ko": "대한제국",
+        "until": 1910,
+        "words": [
+          "대한제국",
+          "광무",
+          "융희"
+        ]
+      },
+      {
+        "id": "colonial",
+        "ko": "일제강점기",
+        "until": 1945,
+        "words": [
+          "일제",
+          "강점"
+        ]
+      },
+      {
+        "id": "modern",
+        "ko": "해방 이후",
+        "until": 9999,
+        "words": [
+          "해방",
+          "현대"
+        ]
+      }
+    ]
+  },
+  "match": {
+    "note": "How a registry item finds its OSM geometry when no site entry names it: a named OSM feature within search_m whose name is similar enough, else an OSM building that contains the official point. Auto matches are marked 'auto' and listed for checking.",
+    "exhibit_buildings": ["w168364800"],
+    "exhibit_buildings_note": "OSM buildings that house artefacts (국립중앙박물관 본관 w168364800: 경천사지 십층석탑 등 관내 전시 유물의 공식 좌표가 건물 안에 찍힌다). The official point alone never makes such a building the item's own building; the items stay location pins and the building belongs to the building layer (용산구).",
+    "era_check": {
+      "max_levels": 8,
+      "max_levels_before_year": 1950,
+      "max_years_after": 20
+    },
+    "era_check_note": "A modern-era item (category F or 등록문화유산) never takes as its own or member building an OSM building that cannot be from its era: more than max_levels storeys for an item built before max_levels_before_year, or an OSM start_date more than max_years_after years after the item's year. Such a building is the owner's newer building that kept the name: 동아일보사 w223166193 (20 floors, 1999) beside the 1926 사옥 (일민미술관 w141779172, where the official point is), 한국은행 본관 w348490554 (16 floors) beside the 1912 본점 (화폐박물관 w348489095). registry.json lists each rejection under match.rejected. Before this check those two were the only such buildings among the 671 modelled footprints.",
+    "search_m": 120,
+    "min_name_similarity": 0.5,
+    "compound_min_buildings": 2,
+    "compound_min_m2": 1500.0,
+    "compound_max_cover": 0.5,
+    "compound_note": "An OSM building outline of at least compound_min_m2 that holds compound_min_buildings or more other buildings (each under half its area) covering less than compound_max_cover of it is a compound drawn as one building (운현궁 w184444070: 9,347 m2, nine buildings round open courts): it is not modelled, and footprints.json lists it as excluded. Outlines whose inner pieces fill them (a gate drawn inside its 행각, 숭례문, 집옥재 with its attached halls) are real buildings.",
+    "building_mcodes": [
+      "궁궐·관아",
+      "주거건축",
+      "불교",
+      "제사유적",
+      "교육기관",
+      "조경건축",
+      "근대교육문화",
+      "근대교통·통신시설",
+      "근대정치국방",
+      "근대산업생산",
+      "근대주거",
+      "개신교",
+      "천주교",
+      "민족종교",
+      "민간신앙",
+      "공공용시설",
+      "교육시설",
+      "업무시설",
+      "종교시설",
+      "문화집회시설",
+      "산업시설",
+      "상업시설",
+      "의료시설",
+      "주거숙박시설",
+      "인물기념시설",
+      "인물기념",
+      "근대인물",
+      "근대사건",
+      "통신",
+      "교통",
+      "기타 시설물"
+    ]
+  },
+  "sites": [
+    {
+      "id": "KHS-13-117",
+      "code": "gyeongbokgung",
+      "kind": "palace",
+      "radius_m": 1000,
+      "boundary": "r5501517",
+      "ground": "palace",
+      "note": "1395년 창건, 1592년 소실 후 1867년 중건. 1910년 이후 대부분 철거되었고 1990년부터 복원 중. 모델은 현재 OSM에 그려진 건물(복원 포함)만 쓴다."
+    },
+    {
+      "id": "KHS-13-122",
+      "code": "changdeokgung",
+      "kind": "palace",
+      "radius_m": 1100,
+      "boundary": "w789965985",
+      "ground": "palace",
+      "note": "1405년 이궁으로 창건. 후원 포함. UNESCO 세계유산(1997)."
+    },
+    {
+      "id": "KHS-13-123",
+      "code": "changgyeonggung",
+      "kind": "palace",
+      "radius_m": 700,
+      "boundary": "w380863257",
+      "ground": "palace",
+      "note": "1484년 창건. 명정전은 현존 궁궐 정전 중 가장 오래된 건물(1616 중건). 대온실(1909)은 근대 유산으로 따로 분류."
+    },
+    {
+      "id": "KHS-13-124",
+      "code": "deoksugung",
+      "kind": "palace",
+      "radius_m": 400,
+      "boundary": "w26658458",
+      "ground": "palace",
+      "note": "대한제국 정궁(경운궁). 전통 목조 전각과 석조전·중명전·정관헌·돈덕전 같은 근대 건물이 함께 있다."
+    },
+    {
+      "id": "KHS-13-271",
+      "code": "gyeonghuigung",
+      "kind": "palace",
+      "radius_m": 450,
+      "boundary_name": "경희궁",
+      "ground": "palace",
+      "note": "궁지(터). 숭정전·흥화문 등은 1980년대 이후 복원. 원래 숭정전 건물은 동국대학교로 옮겨져 있다(시도유형 20)."
+    },
+    {
+      "id": "KHS-13-125",
+      "code": "jongmyo",
+      "kind": "shrine",
+      "radius_m": 700,
+      "boundary": "r19286505",
+      "ground": "palace",
+      "note": "조선 왕실 사당. 정전 19칸, 영녕전. UNESCO 세계유산(1995)."
+    },
+    {
+      "id": "KHS-13-257",
+      "code": "unhyeongung",
+      "kind": "palace",
+      "radius_m": 200,
+      "boundary": "w771236312",
+      "ground": "palace",
+      "note": "흥선대원군 사저. 노안당·노락당·이로당과 근대 양관."
+    },
+    {
+      "id": "KHS-13-149",
+      "code": "yuksanggung",
+      "kind": "shrine",
+      "radius_m": 200,
+      "boundary_name": "칠궁",
+      "ground": "palace",
+      "note": "칠궁. 왕을 낳은 후궁 일곱 분의 사당."
+    },
+    {
+      "id": "KHS-13-121",
+      "code": "sajikdan",
+      "kind": "altar",
+      "radius_m": 260,
+      "boundary_name": "사직",
+      "ground": "palace",
+      "note": "토지신·곡식신 제단. 사단과 직단 두 개의 정사각 단."
+    },
+    {
+      "id": "KHS-13-157",
+      "code": "hwangudan",
+      "kind": "altar",
+      "radius_m": 150,
+      "ground": "palace",
+      "note": "1897년 대한제국 선포 때 조성. 환구단 본단은 1913년 철거되어 없고 황궁우(1899, 3층 8각)와 석고, 정문이 남아 있다."
+    },
+    {
+      "id": "KHS-13-143",
+      "code": "munmyo",
+      "kind": "shrine",
+      "radius_m": 260,
+      "boundary": "w430182901",
+      "ground": "palace",
+      "note": "문묘(대성전)와 성균관(명륜당)."
+    },
+    {
+      "id": "KHS-12-142",
+      "code": "donggwanwangmyo",
+      "kind": "shrine",
+      "radius_m": 120,
+      "boundary": "w229028027",
+      "ground": "palace",
+      "note": "관우 사당(1601). 정전은 丁자형 평면에 벽돌 벽이 둘러싼 특이한 구조."
+    },
+    {
+      "id": "KHS-21-127",
+      "code": "jogyesa",
+      "kind": "temple",
+      "radius_m": 150,
+      "boundary": "w223157537",
+      "ground": "temple",
+      "note": "대웅전(1938, 정읍 보천교 십일전 이건)."
+    },
+    {
+      "id": "KHS-21-425",
+      "code": "bongeunsa",
+      "kind": "temple",
+      "radius_m": 350,
+      "boundary": "w689856366",
+      "ground": "temple",
+      "note": "판전(1856, 추사 현판)."
+    },
+    {
+      "id": "KHS-13-199",
+      "code": "seonjeongneung",
+      "kind": "royal_tomb",
+      "radius_m": 700,
+      "boundary_name": "선정릉|선릉",
+      "ground": "tomb",
+      "note": "성종 선릉(동원이강릉: 앞에서 봐서 서쪽 언덕 성종, 동쪽 언덕 정현왕후)과 중종 정릉. 강남 도심 속 능역 숲."
+    },
+    {
+      "id": "KHS-13-201",
+      "code": "taereung_gangneung",
+      "kind": "royal_tomb",
+      "radius_m": 1300,
+      "ground": "tomb",
+      "note": "문정왕후 태릉, 명종·인순왕후 강릉."
+    },
+    {
+      "id": "KHS-13-208",
+      "code": "jeongneung_seongbuk",
+      "kind": "royal_tomb",
+      "radius_m": 450,
+      "boundary": "r8082900",
+      "ground": "tomb",
+      "note": "태조 계비 신덕왕후 능. 1409년 이장, 1669년 현종 때 능제 복구."
+    },
+    {
+      "id": "KHS-13-204",
+      "code": "uireung",
+      "kind": "royal_tomb",
+      "radius_m": 450,
+      "ground": "tomb",
+      "note": "경종과 선의왕후. 앞뒤로 놓인 동원상하릉."
+    },
+    {
+      "id": "KHS-13-194",
+      "code": "heonilleung",
+      "kind": "royal_tomb",
+      "radius_m": 800,
+      "boundary": "w346902903",
+      "ground": "tomb",
+      "note": "태종·원경왕후 헌릉(쌍릉), 순조·순원왕후 인릉(합장릉)."
+    },
+    {
+      "id": "KHS-13-362",
+      "code": "yeonsangunmyo",
+      "kind": "royal_tomb",
+      "radius_m": 160,
+      "ground": "tomb",
+      "note": "연산군과 거창군부인 신씨 묘. 왕자묘제."
+    },
+    {
+      "id": "KHS-13-361",
+      "code": "yeonghwiwon_sunginwon",
+      "kind": "royal_tomb",
+      "radius_m": 300,
+      "boundary": "w1214000357",
+      "ground": "tomb",
+      "note": "영휘원(순헌황귀비 엄씨)과 숭인원(이진). 원(園)의 격식."
+    },
+    {
+      "id": "KHS-13-10",
+      "code": "hanyangdoseong",
+      "kind": "city_wall",
+      "radius_m": 0,
+      "ground": "none",
+      "note": "1396년 축성, 18.6 km. 남아 있는 구간만 OSM 선을 따라 모델링한다. 끊긴 구간은 현재 레이어에 만들지 않는다."
+    },
+    {
+      "id": "KHS-11-1",
+      "code": "sungnyemun",
+      "kind": "city_gate",
+      "radius_m": 120,
+      "ground": "none",
+      "note": "1398년. 2008년 화재 후 2013년 복구."
+    },
+    {
+      "id": "KHS-12-1",
+      "code": "heunginjimun",
+      "kind": "city_gate",
+      "radius_m": 120,
+      "ground": "none",
+      "note": "1869년 재건. 반달 모양 옹성이 있는 유일한 한양도성 성문."
+    },
+    {
+      "id": "KHS-12-1881",
+      "code": "changuimun",
+      "kind": "city_gate",
+      "radius_m": 100,
+      "ground": "none",
+      "note": "1741년 문루 재건."
+    },
+    {
+      "id": "KHS-13-234",
+      "code": "achasanseong",
+      "kind": "fortress",
+      "radius_m": 500,
+      "ground": "none",
+      "note": "삼국시대 산성. 공식: 전체 길이 1,125 m, 성벽 높이 평균 10 m.",
+      "wall_render": "earthwork",
+      "wall_width_m": 12.0,
+      "wall_note": "공식 설명: 성 전체 길이 1,125 m, 성벽 높이 평균 10 m. OSM 선(name:ko=아차산성, 닫힌 고리 1,095 m)을 지형 위에 띠로 표시. 어느 구간이 복원 석축인지 자료가 없어 성벽을 세우지 않음."
+    },
+    {
+      "id": "KHS-13-455",
+      "code": "achasan_borugun",
+      "kind": "fortress",
+      "radius_m": 1500,
+      "ground": "none",
+      "note": "고구려 보루 유적군. 각 보루의 공개 형상 자료를 확보하지 못해 위치만 표시한다."
+    },
+    {
+      "id": "KHS-13-267",
+      "code": "amsadong",
+      "kind": "prehistoric",
+      "radius_m": 400,
+      "boundary": "w419363587",
+      "ground": "grass",
+      "note": "신석기시대 집터 유적. 복원 움집은 전시용 재현물이다."
+    },
+    {
+      "id": "KHS-13-11",
+      "code": "pungnaptoseong",
+      "kind": "earthwork",
+      "radius_m": 1300,
+      "ground": "none",
+      "note": "백제 한성기 토성. 원래 둘레 약 3.5 km, 현재 약 2.1 km 남음. 기초 너비 43 m, 높이 11 m 이상(발굴)."
+    },
+    {
+      "id": "KHS-13-297",
+      "code": "mongchontoseong",
+      "kind": "earthwork",
+      "radius_m": 900,
+      "ground": "none",
+      "note": "백제 한성기 토성, 둘레 약 2.7 km. 올림픽공원 안."
+    },
+    {
+      "id": "KHS-13-243",
+      "code": "seokchondong",
+      "kind": "ancient_tombs",
+      "radius_m": 300,
+      "boundary": "w73067047",
+      "ground": "grass",
+      "note": "백제 고분군. 3호분은 기단식 돌무지무덤."
+    },
+    {
+      "id": "KHS-13-270",
+      "code": "bangidong",
+      "kind": "ancient_tombs",
+      "radius_m": 260,
+      "boundary": "w77312222",
+      "ground": "grass",
+      "note": "삼국시대 굴식 돌방무덤 고분군."
+    },
+    {
+      "id": "KHS-13-284",
+      "code": "old_seoul_station",
+      "kind": "modern",
+      "radius_m": 150,
+      "ground": "none",
+      "note": "1925년 준공."
+    },
+    {
+      "id": "KHS-13-280",
+      "code": "bank_of_korea",
+      "kind": "modern",
+      "radius_m": 100,
+      "ground": "none",
+      "note": "1912년 준공(구 조선은행 본점)."
+    },
+    {
+      "id": "KHS-13-258",
+      "code": "myeongdong_cathedral",
+      "kind": "modern",
+      "radius_m": 160,
+      "ground": "none",
+      "note": "1898년 준공, 고딕 양식 벽돌조."
+    },
+    {
+      "id": "KHS-13-252",
+      "code": "yakhyeon_church",
+      "kind": "modern",
+      "radius_m": 100,
+      "ground": "none",
+      "note": "1892년, 서양식 벽돌조 성당."
+    },
+    {
+      "id": "KHS-13-256",
+      "code": "jeongdong_church",
+      "kind": "modern",
+      "radius_m": 90,
+      "ground": "none",
+      "note": "1897년 벧엘예배당."
+    },
+    {
+      "id": "KHS-13-253",
+      "code": "russian_legation",
+      "kind": "modern",
+      "radius_m": 90,
+      "ground": "none",
+      "note": "1890년. 전쟁 피해로 탑과 지하 일부만 남음."
+    },
+    {
+      "id": "KHS-13-324",
+      "code": "seodaemun_prison",
+      "kind": "modern",
+      "radius_m": 260,
+      "ground": "none",
+      "note": "1908년 개소."
+    },
+    {
+      "id": "KHS-13-32",
+      "code": "dongnimmun",
+      "kind": "modern",
+      "radius_m": 70,
+      "ground": "none",
+      "note": "1897년, 화강석 아치."
+    },
+    {
+      "id": "KHS-13-213",
+      "code": "ujeongchongguk",
+      "kind": "modern",
+      "radius_m": 70,
+      "ground": "none",
+      "note": "1884년 우정총국. 건물은 전통 목조."
+    },
+    {
+      "id": "KHS-13-248",
+      "code": "daehan_hospital",
+      "kind": "modern",
+      "radius_m": 100,
+      "ground": "none",
+      "note": "1908년 본관, 시계탑."
+    },
+    {
+      "id": "KHS-13-278",
+      "code": "old_snu_main",
+      "kind": "modern",
+      "radius_m": 90,
+      "ground": "none",
+      "note": "1931년, 구 경성제국대학 본관."
+    },
+    {
+      "id": "KHS-13-465",
+      "code": "gyeonggyojang",
+      "kind": "modern",
+      "radius_m": 70,
+      "ground": "none",
+      "note": "1938년 양관. 김구 집무 공간."
+    },
+    {
+      "id": "KHS-13-438",
+      "code": "yunposun_house",
+      "kind": "hanok",
+      "radius_m": 110,
+      "ground": "none",
+      "note": "1870년 무렵 한옥. 북촌."
+    },
+    {
+      "id": "KHS-24-22",
+      "code": "baekinje_house",
+      "kind": "hanok",
+      "radius_m": 90,
+      "ground": "none",
+      "note": "1913년 한옥. 북촌."
+    }
+  ],
+  "tombs_note": "Stone elements per mound, from the official description of each site (quoted in 'source'). 'standard' = the Joseon royal tomb set in 국조오례의 as the description says ('국조오례의에 따라'), used only where the description says so. Each mound is matched to an OSM historic=tomb polygon by 'osm' (name or id); layouts face the shrine (정자각) of the same site.",
+  "tombs": {
+    "KHS-13-199": {
+      "mounds": [
+        {
+          "name": "선릉(성종)",
+          "osm": "w369687345",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal",
+          "verified": false
+        },
+        {
+          "name": "선릉(정현왕후)",
+          "osm": "w369687346",
+          "byeongpung": false,
+          "nangan": true,
+          "set": "royal",
+          "verified": false
+        },
+        {
+          "name": "정릉(중종)",
+          "osm": "w369687342",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal",
+          "verified": false
+        }
+      ],
+      "source": "공식 설명: 동원이강릉(서쪽 언덕 성종, 동쪽 언덕 정현왕후), 정자각 하나. 병풍석·난간석 유무는 공식 설명에 없어 일반 자료 기준(미검증)."
+    },
+    "KHS-13-201": {
+      "mounds": [
+        {
+          "name": "태릉(문정왕후)",
+          "osm": "w480340175",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        },
+        {
+          "name": "강릉(명종)",
+          "osm": "w382309975",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        },
+        {
+          "name": "강릉(인순왕후)",
+          "osm": "w382309976",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 태릉은 12면 병풍석, 상석·망주석 등은 국조오례의에 따름. 강릉도 태릉과 같은 병풍석. 난간석은 설명에 없음(일반 자료 기준)."
+    },
+    "KHS-13-208": {
+      "mounds": [
+        {
+          "name": "정릉(신덕왕후)",
+          "osm": "tomb",
+          "byeongpung": false,
+          "nangan": false,
+          "set": "no_muin",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 병풍석과 난간석, 무석인을 생략하고 문석인과 석양, 석호 등을 배치. 장명등·혼유석."
+    },
+    "KHS-13-204": {
+      "mounds": [
+        {
+          "name": "의릉(경종)",
+          "osm": "w480559564",
+          "byeongpung": false,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        },
+        {
+          "name": "의릉(선의왕후)",
+          "osm": "w480559565",
+          "byeongpung": false,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 병풍석을 세우지 않고 12칸 난간석. 난간석 밖으로 망주석·장명등·문무석과 말·양·호랑이."
+    },
+    "KHS-13-194": {
+      "mounds": [
+        {
+          "name": "헌릉(태종)",
+          "osm": "w346745927",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal_plus",
+          "verified": true
+        },
+        {
+          "name": "헌릉(원경왕후)",
+          "osm": "w346886974",
+          "byeongpung": true,
+          "nangan": true,
+          "set": "royal_plus",
+          "verified": true
+        },
+        {
+          "name": "인릉(순조·순원왕후)",
+          "osm": "w346724669",
+          "byeongpung": false,
+          "nangan": true,
+          "set": "royal",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 헌릉은 쌍릉, 병풍석, 12칸 난간석, 석물은 망주석을 빼고 하나씩 더 갖춤. 인릉은 병풍석 없이 12칸 난간석."
+    },
+    "KHS-13-362": {
+      "mounds": [
+        {
+          "name": "연산군묘",
+          "osm": "tomb",
+          "byeongpung": false,
+          "nangan": false,
+          "set": "prince",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 왕자묘제로 문석인, 장명등, 망주석, 묘표석."
+    },
+    "KHS-13-361": {
+      "mounds": [
+        {
+          "name": "영휘원",
+          "osm": "w1214017320",
+          "byeongpung": false,
+          "nangan": false,
+          "set": "won",
+          "verified": true
+        },
+        {
+          "name": "숭인원",
+          "osm": "w1214017316",
+          "byeongpung": false,
+          "nangan": false,
+          "set": "won",
+          "verified": true
+        }
+      ],
+      "source": "공식 설명: 봉분에 문석인, 석마, 장명등, 혼유석, 망주석. 아래에 정자각, 비각."
+    }
+  },
+  "tomb_sets": {
+    "royal": [
+      "honyu",
+      "mangju",
+      "seokyang",
+      "seokho",
+      "jangmyeong",
+      "munin",
+      "muin",
+      "seokma",
+      "gokjang"
+    ],
+    "royal_plus": [
+      "honyu",
+      "mangju",
+      "seokyang",
+      "seokho",
+      "jangmyeong",
+      "munin",
+      "muin",
+      "seokma",
+      "gokjang",
+      "extra_pairs"
+    ],
+    "no_muin": [
+      "honyu",
+      "mangju",
+      "seokyang",
+      "seokho",
+      "jangmyeong",
+      "munin",
+      "seokma",
+      "gokjang"
+    ],
+    "won": [
+      "honyu",
+      "mangju",
+      "jangmyeong",
+      "munin",
+      "seokma",
+      "gokjang"
+    ],
+    "prince": [
+      "myopyo",
+      "mangju",
+      "jangmyeong",
+      "munin"
+    ]
+  },
+  "dimensions_note": "Defaults used when neither an official description nor OSM gives a value. All are ESTIMATES from general proportions of the building type, flagged 'estimated' in every model's metadata. They are not survey data.",
+  "timber": {
+    "bay_m": [
+      2.6,
+      4.2
+    ],
+    "eave_overhang": {
+      "k": 0.11,
+      "min_m": 0.8,
+      "max_m": 2.6
+    },
+    "column_height": {
+      "k": 0.32,
+      "min_m": 2.4,
+      "max_m": 5.2
+    },
+    "upper_storey_ratio": 0.62,
+    "platform_height": {
+      "k": 0.035,
+      "min_m": 0.35,
+      "max_m": 1.1
+    },
+    "roof_rise_ratio": 0.62,
+    "roof_profile_power": 1.45,
+    "corner_lift_m": {
+      "k": 0.06,
+      "min_m": 0.35,
+      "max_m": 1.5
+    },
+    "corner_reach_m": {
+      "k": 0.04,
+      "min_m": 0.2,
+      "max_m": 1.0
+    },
+    "bracket_band": {
+      "dapo_m": 1.15,
+      "simple_m": 0.45
+    },
+    "gate_stone_base": {
+      "height_m": 6.5,
+      "note": "Stone base height of the large city gates (숭례문/흥인지문): estimate, not surveyed."
+    },
+    "wolldae": {
+      "step_m": 1.0,
+      "margin_m": 6.0,
+      "note": "Terrace (월대) under main halls: count from the official description; height and margin are estimates."
+    }
+  },
+  "buildings": {
+    "note": "Per-building overrides keyed by OSM name, used only when the official record of that building says nothing. 'source' says where the value comes from.",
+    "근정전": {
+      "storeys": 2,
+      "wolldae": 2,
+      "dapo": true,
+      "source": "공식 설명: 2층 건물, 팔작, 월대. 월대 2단은 일반 자료(미검증)."
+    },
+    "인정전": {
+      "roof": "paljak",
+      "storeys": 2,
+      "wolldae": 2,
+      "dapo": true,
+      "source": "일반 자료(미검증): 중층 팔작, 2단 월대."
+    },
+    "명정전": {
+      "wolldae": 2,
+      "dapo": true,
+      "source": "공식: 팔작 5×3. 월대 2단 일반 자료(미검증)."
+    },
+    "중화전": {
+      "wolldae": 2,
+      "dapo": true,
+      "source": "공식: 팔작. 월대 2단 일반 자료(미검증)."
+    },
+    "숭정전": {
+      "roof": "paljak",
+      "wolldae": 2,
+      "dapo": true,
+      "source": "일반 자료(미검증): 복원 정전, 팔작, 월대."
+    },
+    "경회루": {
+      "roof": "paljak",
+      "storeys": 2,
+      "pavilion": true,
+      "stone_pillars": true,
+      "dapo": false,
+      "source": "공식: 팔작 7×5, 누각. 1층 돌기둥은 일반 자료."
+    },
+    "사정전": {
+      "dapo": true
+    },
+    "돈화문": {
+      "roof": "ujingak",
+      "storeys": 2,
+      "gate": true,
+      "dapo": true,
+      "source": "공식: 정면 5칸 측면 2칸 2층 문루. 우진각은 일반 자료(미검증)."
+    },
+    "홍화문": {
+      "storeys": 2,
+      "gate": true,
+      "dapo": true,
+      "source": "공식: 우진각 3×2. 2층은 일반 자료(미검증)."
+    },
+    "광화문": {
+      "roof": "ujingak",
+      "storeys": 2,
+      "gate_base": true,
+      "source": "일반 자료(미검증): 석축 위 2층 문루, 우진각."
+    },
+    "흥례문": {
+      "roof": "paljak",
+      "storeys": 2,
+      "gate": true,
+      "source": "일반 자료(미검증)."
+    },
+    "근정문": {
+      "roof": "ujingak",
+      "storeys": 2,
+      "gate": true,
+      "source": "일반 자료(미검증)."
+    },
+    "대한문": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate": true,
+      "source": "일반 자료(미검증)."
+    },
+    "흥화문": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate": true,
+      "source": "일반 자료(미검증)."
+    },
+    "숭례문": {
+      "storeys": 2,
+      "gate_base": true,
+      "dapo": true,
+      "source": "공식: 석축 위 앞면 5칸·옆면 2칸 2층 누각, 우진각."
+    },
+    "흥인지문": {
+      "storeys": 2,
+      "gate_base": true,
+      "dapo": true,
+      "source": "공식: 우진각 5×2, 옹성. 2층은 일반 자료."
+    },
+    "창의문": {
+      "storeys": 1,
+      "gate_base": true,
+      "gate_base_h": 4.5,
+      "source": "공식: 우진각 3×2. 석축 높이 추정."
+    },
+    "숙정문": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate_base": true,
+      "gate_base_h": 4.5,
+      "source": "일반 자료(미검증). 석축 높이 추정."
+    },
+    "혜화문": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate_base": true,
+      "gate_base_h": 4.5,
+      "source": "일반 자료(미검증). 석축 높이 추정."
+    },
+    "광희문": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate_base": true,
+      "gate_base_h": 4.5,
+      "source": "일반 자료(미검증). 석축 높이 추정."
+    },
+    "홍지문 및 탕춘대성": {
+      "roof": "ujingak",
+      "storeys": 1,
+      "gate_base": true,
+      "gate_base_h": 4.0,
+      "source": "일반 자료(미검증)."
+    },
+    "정전": {
+      "roof": "matbae",
+      "bays_front": 19,
+      "source": "공식(종묘 정전): 맞배지붕, 19칸(신실 19칸이 옆으로 이어짐)."
+    },
+    "영녕전": {
+      "roof": "matbae",
+      "source": "일반 자료(미검증): 맞배지붕."
+    },
+    "환구단": {
+      "roof": "octagonal",
+      "storeys": 3,
+      "source": "공식: 황궁우는 1899년 3층 8각 건물."
+    },
+    "황궁우": {
+      "roof": "octagonal",
+      "storeys": 3,
+      "source": "공식: 3층 8각 건물."
+    },
+    "향원정": {
+      "roof": "hexagonal",
+      "storeys": 2,
+      "source": "공식: 육모 지붕. 2층 정자."
+    },
+    "탑골공원 팔각정": {
+      "roof": "octagonal",
+      "storeys": 2,
+      "source": "일반 자료(미검증)."
+    }
+  },
+  "jeongjagak_note": "정자각 = shrine hall at a royal tomb: T-shaped plan (정전 + 배위청), gable roofs. Detected by name.",
+  "walls": {
+    "city_wall": {
+      "height_m": 5.5,
+      "top_width_m": 3.0,
+      "batter": 0.12,
+      "parapet_h": 1.25,
+      "parapet_t": 0.9,
+      "crenel_m": 4.0,
+      "gap_m": 0.35,
+      "note": "한양도성 몸체 높이는 구간마다 약 5–8 m로 다르다. 5.5 m는 대표값(추정)이며 구간별 실측이 아니다."
+    },
+    "fortress": {
+      "height_m": 3.5,
+      "top_width_m": 2.5,
+      "batter": 0.15,
+      "parapet_h": 1.0,
+      "parapet_t": 0.8,
+      "crenel_m": 3.6,
+      "gap_m": 0.35,
+      "note": "산성 성벽 대표값(추정)."
+    },
+    "palace_wall": {
+      "height_m": 3.4,
+      "thickness_m": 0.75,
+      "stone_ratio": 0.38,
+      "coping_h": 0.55,
+      "note": "궁궐 담장 대표값(추정). 실측 아님."
+    },
+    "garden_wall": {
+      "height_m": 2.3,
+      "thickness_m": 0.5,
+      "stone_ratio": 0.35,
+      "coping_h": 0.4,
+      "note": "일반 담장 대표값(추정)."
+    },
+    "earthwork": {
+      "pungnap_base_m": 43.0,
+      "pungnap_height_m": 11.0,
+      "note": "풍납토성 너비 43 m·높이 11 m는 발굴로 확인된 원래 기초부 규모(공식 설명). 현재 지형 위에 덧쌓지 않고, 마스터 지형이 이미 담고 있는 높이를 확인한 뒤 모자란 만큼만 보탠다."
+    }
+  },
+  "historical_layer": {
+    "note": "Structures that no longer stand. Only their location is shown, as a marker with the source of the location; nothing is reconstructed in 3D, because no measured drawings were collected for them.",
+    "items": [
+      {
+        "id": "HIST-donuimun",
+        "name": "돈의문(서대문) 터",
+        "osm_name": "돈의문",
+        "lost": "1915년 철거",
+        "category": "C"
+      },
+      {
+        "id": "HIST-souimun",
+        "name": "소의문(서소문) 터",
+        "osm_name": "소의문",
+        "lost": "1914년 철거",
+        "category": "C"
+      },
+      {
+        "id": "HIST-hwangudan_altar",
+        "name": "환구단 본단 터",
+        "osm_name": null,
+        "near": "KHS-13-157",
+        "lost": "1913년 철거, 터에 조선호텔",
+        "category": "E"
+      }
+    ]
+  },
+  "trees": {
+    "note": "Trees are placed on ESA WorldCover 'tree cover' cells inside each site, at a fixed density, kept clear of buildings, walls, paths and water. They show where the site is wooded, not where individual trees stand.",
+    "spacing_m": 7.5,
+    "max_per_site": 6000,
+    "clearance_m": 4.0,
+    "pine_share": {
+      "tomb": 0.85,
+      "palace": 0.45,
+      "temple": 0.6,
+      "grass": 0.3,
+      "none": 0.4
+    },
+    "height_m": [
+      9.0,
+      17.0
+    ]
+  },
+  "modern_styles": {
+    "_note": "Facade material, roof form and storey count used when OSM has no height / roof tags. Keyed by site code or building name. Materials from the commonly described construction of each building (brick, granite); roof forms are estimates.",
+    "old_seoul_station": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "bank_of_korea": {
+      "facade": "facade_stone",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 3
+    },
+    "myeongdong_cathedral": {
+      "facade": "facade_brick",
+      "roof": "steep_gabled",
+      "roof_material": "slate",
+      "levels": 4
+    },
+    "yakhyeon_church": {
+      "facade": "facade_brick",
+      "roof": "steep_gabled",
+      "roof_material": "slate",
+      "levels": 3
+    },
+    "jeongdong_church": {
+      "facade": "facade_brick",
+      "roof": "steep_gabled",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "russian_legation": {
+      "facade": "facade_plaster",
+      "roof": "flat",
+      "roof_material": "concrete",
+      "levels": 4
+    },
+    "seodaemun_prison": {
+      "facade": "facade_brick",
+      "roof": "gabled",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "daehan_hospital": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "old_snu_main": {
+      "facade": "facade_brick",
+      "roof": "flat",
+      "roof_material": "concrete",
+      "levels": 3
+    },
+    "gyeonggyojang": {
+      "facade": "facade_plaster",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "석조전": {
+      "facade": "facade_stone",
+      "roof": "hipped",
+      "roof_material": "copper",
+      "levels": 3
+    },
+    "돈덕전": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "중명전": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "덕수궁 중명전": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "정관헌": {
+      "facade": "facade_plaster",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 1
+    },
+    "운현궁 양관": {
+      "facade": "facade_plaster",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    },
+    "대온실": {
+      "facade": "glass",
+      "roof": "gabled",
+      "roof_material": "glass",
+      "levels": 1
+    },
+    "_registered": {
+      "facade": "facade_brick",
+      "roof": "hipped",
+      "roof_material": "slate",
+      "levels": 2
+    }
+  },
+  "arch_monuments": {
+    "KHS-13-32": {
+      "height_m": 14.0,
+      "note": "독립문 높이는 자료를 확보하지 못해 14 m로 둔 추정값(OSM height가 있으면 그 값)."
+    }
+  },
+  "modern_names": "석조전|정관헌|돈덕전|중명전|대온실|양관|구 |성당|교회|형무소|공사관|영사관|은행|역사$",
+  "context_names": "박물관|매표|화장실|관리|안내|카페|편의|사무|휴게|기념관|전시관|매점|주차|경비|초소|창고|교육관|체험|홍보|역사관|센터|상점|식당|강당|기계실",
+  "overpass_fallback": [
+    "https://overpass.kumi.systems/api/interpreter"
+  ]
+}

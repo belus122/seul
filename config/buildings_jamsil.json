@@ -1,0 +1,832 @@
+{
+  "district": {
+    "name": "송파구",
+    "name_en": "Jamsil",
+    "osm_relation": 2419954,
+    "sigungu_code": "11710",
+    "admin_dongs": [
+      "잠실본동",
+      "잠실2동",
+      "잠실3동",
+      "잠실4동",
+      "잠실6동",
+      "잠실7동",
+      "석촌동",
+      "송파1동",
+      "삼전동",
+      "방이1동",
+      "방이2동",
+      "오륜동",
+      "풍납1동",
+      "풍납2동"
+    ],
+    "note": "The area is the union of the administrative dongs listed in admin_dongs (OSM admin_level=8 outlines inside Songpa-gu), not the whole district. This file is laid over config/buildings.json: run the building scripts with --district jamsil.",
+    "scope_note": "Core: 잠실동·신천동 (행정동 잠실본동, 잠실2·3·4·6·7동). Around it: 석촌호수 남측 (석촌동, 송파1동, 삼전동), 올림픽공원 (오륜동, 방이1·2동), 한강변 (풍납1·2동). Decided 2026-12-19 from the prompt's area list; the project had no designated Jamsil extent.",
+    "title": "잠실권역(송파구)"
+  },
+  "id_prefix": "JS",
+  "paths": {
+    "data": "data/buildings_jamsil",
+    "out": "output/buildings_jamsil",
+    "docs": "docs/buildings/jamsil",
+    "overrides": "config/building_overrides_jamsil.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger_songpa",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '송파'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "60000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "송파"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_songpa.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings_jamsil",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 송파구 북부(잠실권역) 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4850,127.0600,37.5480,127.1500];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/jamsil_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs_songpa",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 송파구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602419954)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/songpa_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds_jamsil",
+      "kind": "overpass",
+      "title": "OpenStreetMap 단지·공원·경기장·수목·광장·주차장 도형, 잠실권역 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4850,127.0600,37.5480,127.1500];(way[\"leisure\"];relation[\"leisure\"];way[\"landuse\"];relation[\"landuse\"];way[\"natural\"~\"^(wood|scrub|tree_row|grassland)$\"];relation[\"natural\"~\"^(wood|scrub|grassland)$\"];node[\"natural\"=\"tree\"];way[\"highway\"=\"pedestrian\"][\"area\"=\"yes\"];relation[\"highway\"=\"pedestrian\"];way[\"amenity\"=\"parking\"];way[\"tourism\"~\"^(theme_park|attraction)$\"];relation[\"tourism\"~\"^(theme_park|attraction)$\"];way[\"man_made\"~\"^(bridge|pier)$\"];);out geom;",
+      "file": "data/raw/buildings/osm/jamsil_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_songpa.csv",
+    "encoding": "cp949",
+    "legal_dongs": [
+      "잠실동",
+      "신천동",
+      "석촌동",
+      "송파동",
+      "삼전동",
+      "방이동",
+      "풍납동"
+    ],
+    "legal_dongs_note": "Register rows of the other legal dongs of Songpa-gu are not read. 송파동 and 방이동 reach beyond the area (송파2동); their rows located outside the area outline are skipped, rows without a coordinate cannot be told apart and are counted."
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/jamsil_buildings.json",
+    "min_area_m2": 12.0,
+    "duplicate_parts": true
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/songpa_dongs.json",
+    "rename": {
+      "행정4동": "잠실4동"
+    },
+    "rename_note": "OSM relation 3880797 carries name=행정4동 but name:ko=잠실4동 (a tagging slip)."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/jamsil_grounds.json"
+  },
+  "sites": {
+    "tower": {
+      "title": "잠실역·롯데월드타워·롯데월드 (초고층 랜드마크·복합상업)",
+      "bounds": [
+        208000,
+        545500,
+        209500,
+        546500
+      ]
+    },
+    "apartments": {
+      "title": "잠실 엘스·리센츠 (대규모 아파트 단지)",
+      "bounds": [
+        207000,
+        545500,
+        208000,
+        546500
+      ]
+    },
+    "sports": {
+      "title": "종합운동장 (주경기장·야구장·실내체육관)",
+      "bounds": [
+        206000,
+        545500,
+        207000,
+        546500
+      ]
+    },
+    "lake": {
+      "title": "석촌호수 남측 (상업·주거 혼합)",
+      "bounds": [
+        208000,
+        545000,
+        209500,
+        545500
+      ]
+    },
+    "park": {
+      "title": "올림픽공원 (경기장·문화시설)",
+      "bounds": [
+        210000,
+        546000,
+        211500,
+        547000
+      ]
+    },
+    "backstreet": {
+      "title": "잠실본동 (저층 주거·시장)",
+      "bounds": [
+        206500,
+        544500,
+        208000,
+        545500
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "lotte_world_tower",
+      "title": "롯데월드타워",
+      "rename": true,
+      "osm": [
+        "way/914963586"
+      ],
+      "model": "tower",
+      "category": "office_tower",
+      "style": "tower_glass_blue",
+      "tint": [
+        0.84,
+        0.9,
+        0.96
+      ],
+      "belts": [
+        [
+          158,
+          174
+        ],
+        [
+          296,
+          312
+        ],
+        [
+          420,
+          436
+        ]
+      ],
+      "crown_taper": 0.14,
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424): 월드타워동 지상 123층, 높이 555 m (신천동 29)",
+        "sections": "OSM building:part outlines of relation 8824257 (floor plates at levels 42, 50, 79, 85, 107, 118, 120); heights of the sections are levels x storey height",
+        "estimates": "crown shells (two halves parted along a seam, pointed tops), belt bands and glass colour are modelled from the general appearance, not measured"
+      },
+      "crown_notch": 3.0
+    },
+    {
+      "key": "lotte_world_mall",
+      "title": "롯데월드몰",
+      "osm": [
+        "way/357630219",
+        "way/357630220"
+      ],
+      "style": "shop_glass",
+      "tint": [
+        0.8,
+        0.8,
+        0.78
+      ]
+    },
+    {
+      "key": "lotte_world",
+      "title": "롯데월드 (어드벤처·호텔)",
+      "osm": [
+        "way/26281660"
+      ],
+      "model": "complex",
+      "category": "retail",
+      "style": "retail_box",
+      "tint": [
+        0.84,
+        0.8,
+        0.74
+      ],
+      "height": 128.65,
+      "height_source": "register",
+      "floors": 33,
+      "floors_source": "register",
+      "podium_height": 22.0,
+      "volumes": {
+        "way/606461831": {
+          "top": 128.65,
+          "floors": 33,
+          "style": "hotel",
+          "tint": [
+            0.8,
+            0.74,
+            0.66
+          ]
+        },
+        "way/636527742": {
+          "top": 50.25,
+          "roof": "curved",
+          "rise": 18.0,
+          "roof_material": "curtain",
+          "roof_colour": [
+            0.8,
+            0.9,
+            0.96
+          ],
+          "tint": [
+            0.86,
+            0.82,
+            0.76
+          ]
+        },
+        "way/606461834": {
+          "top": 34.0,
+          "floors": 6
+        }
+      },
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 40-1: H/T(1호) 숙박시설 지상 33층 128.65 m; A/D(2호) 위락시설 지상 6층 50.25 m; S/M 34 m",
+        "estimates": "podium height 22 m and the 18 m rise of the glass roof over the Adventure hall are assumed; which register volume belongs to which mapped part was assigned by hand"
+      }
+    },
+    {
+      "key": "lotte_department_store",
+      "title": "롯데백화점 잠실점",
+      "osm": [
+        "way/606461832"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.82,
+        0.78,
+        0.72
+      ],
+      "category": "retail",
+      "height": 64.25,
+      "height_source": "register",
+      "floors": 14,
+      "floors_source": "register",
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 40-1 D/A(6호) 판매시설 지상 14층 64.25 m, 건축면적 7,364 ㎡ (mapped outline 7,359 ㎡)"
+      }
+    },
+    {
+      "key": "olympic_stadium",
+      "title": "서울올림픽주경기장",
+      "osm": [
+        "relation/20348235"
+      ],
+      "model": "bowl",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.81,
+        0.78
+      ],
+      "height": 41.0,
+      "height_source": "register",
+      "floors": 3,
+      "floors_source": "register",
+      "low_ratio": 0.62,
+      "roof_from": 0.0,
+      "roof_cover": 0.72,
+      "track": true,
+      "roof_colour": [
+        0.88,
+        0.88,
+        0.86
+      ],
+      "seat_colours": [
+        [
+          0.34,
+          0.42,
+          0.56
+        ],
+        [
+          0.58,
+          0.6,
+          0.64
+        ],
+        [
+          0.3,
+          0.36,
+          0.48
+        ]
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 10: 운동시설 지상 3층 높이 41 m, 건축면적 34,333 ㎡ (1984-09-29)",
+        "estimates": "rim profile (higher where the stands are deeper), seating tiers and canopy reach are modelled, not measured"
+      }
+    },
+    {
+      "key": "jamsil_baseball",
+      "title": "잠실야구장",
+      "osm": [
+        "relation/6114542"
+      ],
+      "model": "bowl",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "height": 26.0,
+      "height_source": "landmark_estimate",
+      "floors": 3,
+      "floors_source": "register",
+      "low_ratio": 0.38,
+      "roof_from": 0.55,
+      "roof_cover": 0.55,
+      "roof_colour": [
+        0.78,
+        0.8,
+        0.82
+      ],
+      "seat_colours": [
+        [
+          0.2,
+          0.3,
+          0.52
+        ],
+        [
+          0.62,
+          0.26,
+          0.22
+        ],
+        [
+          0.78,
+          0.5,
+          0.2
+        ]
+      ],
+      "field_colour": [
+        0.28,
+        0.48,
+        0.24
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 10: 운동장·야구장 지상 3층, 높이 미기재. 26 m is an estimate of the upper stand roof",
+        "estimates": "height, rim profile, seating and canopy"
+      }
+    },
+    {
+      "key": "jamsil_arena",
+      "title": "잠실실내체육관",
+      "osm": [
+        "way/76296795"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.83,
+        0.8
+      ],
+      "height": 30.0,
+      "height_source": "landmark_estimate",
+      "rise_ratio": 0.42,
+      "roof_colour": [
+        0.72,
+        0.74,
+        0.76
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 10: 실내체육관 지상 3층, 높이 미기재. 30 m is an estimate",
+        "estimates": "height and roof shape"
+      }
+    },
+    {
+      "key": "jamsil_pool",
+      "title": "잠실실내수영장",
+      "osm": [
+        "way/76296765"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.86,
+        0.85,
+        0.82
+      ],
+      "height": 24.0,
+      "height_source": "landmark_estimate",
+      "rise_ratio": 0.35,
+      "roof_colour": [
+        0.6,
+        0.66,
+        0.72
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 잠실동 10: 실내수영장 지상 3층, 높이 미기재. 24 m is an estimate",
+        "estimates": "height and roof shape"
+      }
+    },
+    {
+      "key": "student_gym",
+      "title": "서울특별시 학생체육관",
+      "osm": [
+        "way/76296786"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "height": 22.0,
+      "height_source": "landmark_estimate",
+      "rise_ratio": 0.4,
+      "roof_colour": [
+        0.7,
+        0.72,
+        0.72
+      ],
+      "reference": {
+        "height": "register: 지상 1층, 높이 미기재. 22 m is an estimate for a spectator hall of this span",
+        "estimates": "height and roof shape"
+      }
+    },
+    {
+      "key": "kspo_dome",
+      "title": "KSPO DOME (올림픽체조경기장)",
+      "rename": true,
+      "osm": [
+        "way/75956855"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.86,
+        0.86,
+        0.84
+      ],
+      "height": 34.55,
+      "height_source": "register",
+      "floors": 3,
+      "floors_source": "register",
+      "rise_ratio": 0.38,
+      "roof_colour": [
+        0.92,
+        0.92,
+        0.9
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 방이동 88-2: 체조경기장 지상 3층 높이 34.55 m (1986-05-31)",
+        "estimates": "share of the height that is roof"
+      }
+    },
+    {
+      "key": "olympic_pool",
+      "title": "올림픽수영경기장",
+      "osm": [
+        "way/75956856"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.84,
+        0.82
+      ],
+      "height": 36.8,
+      "height_source": "register",
+      "floors": 3,
+      "floors_source": "register",
+      "rise_ratio": 0.4,
+      "roof_colour": [
+        0.66,
+        0.72,
+        0.78
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 방이동 88-2: 수영경기장 지상 3층 높이 36.798 m (1988-04-30)",
+        "estimates": "share of the height that is roof"
+      }
+    },
+    {
+      "key": "handball_arena",
+      "title": "SK올림픽핸드볼경기장",
+      "osm": [
+        "way/75956853"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.86,
+        0.85,
+        0.82
+      ],
+      "rise_ratio": 0.4,
+      "roof_colour": [
+        0.9,
+        0.9,
+        0.88
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 방이동 88-2: SK 올림픽 핸드볼 경기장 지상 3층 높이 21.58 m",
+        "estimates": "share of the height that is roof"
+      }
+    },
+    {
+      "key": "olympic_hall",
+      "title": "올림픽홀",
+      "osm": [
+        "way/75956846"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "height": 31.2,
+      "height_source": "register",
+      "floors": 2,
+      "floors_source": "register",
+      "rise_ratio": 0.3,
+      "roof_colour": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 방이동 88-2: 올림픽홀(테니스장) 지상 2층 높이 31.2 m (2003-09-15)",
+        "estimates": "share of the height that is roof"
+      }
+    },
+    {
+      "key": "olympic_tennis",
+      "title": "올림픽공원 테니스경기장",
+      "osm": [
+        "relation/8679966"
+      ],
+      "model": "bowl",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.82,
+        0.8
+      ],
+      "height": 16.0,
+      "height_source": "landmark_estimate",
+      "floors": 3,
+      "floors_source": "register",
+      "low_ratio": 0.7,
+      "roof_from": 2.0,
+      "seat_colours": [
+        [
+          0.2,
+          0.4,
+          0.34
+        ]
+      ],
+      "field_colour": [
+        0.2,
+        0.42,
+        0.56
+      ],
+      "reference": {
+        "height": "서울시 건축물대장 표제부 (OA-22424), 방이동 88-2: 테니스경기장 지상 3층, 높이 미기재. 16 m is an estimate (the lot-group match had attached a 14-storey register row to this outline)",
+        "estimates": "height, stands"
+      }
+    },
+    {
+      "key": "olympic_velodrome",
+      "title": "올림픽공원 경륜장(벨로드롬)",
+      "osm": [
+        "relation/9229376"
+      ],
+      "model": "bowl",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.82,
+        0.82,
+        0.8
+      ],
+      "height": 14.0,
+      "height_source": "landmark_estimate",
+      "floors": 2,
+      "floors_source": "landmark_estimate",
+      "low_ratio": 0.7,
+      "roof_from": 0.5,
+      "roof_cover": 0.6,
+      "seat_colours": [
+        [
+          0.3,
+          0.4,
+          0.56
+        ]
+      ],
+      "field_colour": [
+        0.34,
+        0.5,
+        0.28
+      ],
+      "reference": {
+        "height": "OSM building=stadium without a name; its place and oval shape are those of the velodrome. Height 14 m and 2 floors are estimates (the lot-group match had attached the 수영경기장 register row)",
+        "estimates": "identity, height, stands"
+      }
+    },
+    {
+      "key": "peace_gate",
+      "title": "세계평화의 문",
+      "osm": [
+        "relation/16563734"
+      ],
+      "model": "gate",
+      "category": "cultural",
+      "style": "cultural",
+      "tint": [
+        0.74,
+        0.73,
+        0.7
+      ],
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "reference": {
+        "height": "OSM height=24",
+        "estimates": "piers and the winged roof are modelled on the footprint's rectangle; the real gate is a sculpted concrete structure"
+      }
+    },
+    {
+      "key": "olympic_center",
+      "title": "서울올림픽기념관",
+      "osm": [
+        "way/76425931"
+      ],
+      "style": "office_ribbon",
+      "category": "office",
+      "height": 70.0,
+      "height_source": "osm_tag",
+      "floors": 14,
+      "floors_source": "osm_tag",
+      "reference": {
+        "height": "OSM building:levels=14, height=70 (the lot-group match had attached an 18-storey register row)"
+      }
+    }
+  ],
+  "match": {
+    "facility_names": "주민센터|어린이집|유치원|경로당|상가|관리사무소|도서관|교회|성당|체육관|주차장|파출소|우체국|학교"
+  },
+  "landmark_note": "Landmarks are matched by OSM id. 'model' names a generator in sbg/landmarks.py. Heights and floor counts given here come from the register row named in 'reference' (height_source register) or from OSM tags, or are estimates (height_source landmark_estimate) where neither records one; 'estimates' lists what the model assumes.",
+  "blender_views": {
+    "jamsil_overview": [
+      null,
+      [
+        9300,
+        2400,
+        11200
+      ],
+      [
+        10600,
+        20,
+        6000
+      ]
+    ],
+    "jamsil_tower": [
+      "tower",
+      [
+        10350,
+        430,
+        7000
+      ],
+      [
+        11050,
+        250,
+        6120
+      ]
+    ],
+    "jamsil_tower_crown": [
+      "tower",
+      [
+        11420,
+        560,
+        6480
+      ],
+      [
+        11076,
+        505,
+        6099
+      ]
+    ],
+    "jamsil_lotte_world": [
+      "tower",
+      [
+        10380,
+        280,
+        6850
+      ],
+      [
+        10700,
+        40,
+        6260
+      ]
+    ],
+    "jamsil_sports": [
+      "sports",
+      [
+        8050,
+        400,
+        6560
+      ],
+      [
+        8470,
+        15,
+        5900
+      ]
+    ],
+    "jamsil_apartments": [
+      "apartments",
+      [
+        9250,
+        340,
+        6750
+      ],
+      [
+        9650,
+        40,
+        6050
+      ]
+    ],
+    "jamsil_park": [
+      "park",
+      [
+        12650,
+        430,
+        6250
+      ],
+      [
+        13250,
+        15,
+        5560
+      ]
+    ],
+    "jamsil_lake": [
+      "lake",
+      [
+        10850,
+        320,
+        7550
+      ],
+      [
+        10900,
+        40,
+        6450
+      ]
+    ],
+    "jamsil_backstreet": [
+      "backstreet",
+      [
+        9080,
+        115,
+        7060
+      ],
+      [
+        9200,
+        18,
+        6900
+      ]
+    ]
+  },
+  "blender_views_note": "name: [site or null, camera position, target] in the web world frame (x east, y up, z south), the same numbers as the viewer's views."
+}

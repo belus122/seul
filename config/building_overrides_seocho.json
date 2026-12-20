@@ -1,0 +1,14 @@
+{
+  "SC-W383733817": {
+    "building_category": "canopy",
+    "building_usage": "요금소 지붕 (OSM 이름 '우면산터널요금소')",
+    "usage_source": "osm_tag",
+    "above_ground_floors": 1,
+    "floors_source": "default",
+    "building_height": 6.5,
+    "height_source": "default",
+    "model_type": "canopy",
+    "data_confidence": "C",
+    "reason": "도로 위에 걸친 요금소 지붕이다. 자동 대조가 붙인 공동주택 7층 대장 행은 이 도형의 것이 아니어서 떼어 냈다. 높이 6.5 m는 추정"
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "name": "SEOUL BUILDING GENESIS",
+  "version": "1.0",
+  "district": {
+    "name": "강남구",
+    "name_en": "Gangnam-gu",
+    "osm_relation": 2410520,
+    "sigungu_code": "11680",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file)."
+  },
+  "tile_size_m": 500.0,
+  "tile_note": "Building tiles are a 4x4 subdivision of the 2 km terrain/road tiles, on the same grid origin. Tile id = E<km*10>_N<km*10> of the south-west corner in EPSG:5186 (e.g. E2030_N5440 = E 203.0 km, N 544.0 km).",
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '강남'이 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "30000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "강남"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_gangnam.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 강남구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.4520,127.0040,37.5440,127.1280];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/gangnam_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "sbiz_shops",
+      "kind": "get",
+      "title": "소상공인시장진흥공단 상가(상권)정보 2026-09 (공공데이터포털 15083033). 업소별 지번·도로명주소, 건물관리번호, 층, 경위도",
+      "url": "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000007751774&fileDetailSn=1&insertDataPrcus=N",
+      "referer": "https://www.data.go.kr/data/15083033/fileData.do",
+      "file": "data/raw/buildings/sbiz_shops/sbiz_shops_20260930.zip",
+      "license": "이용허락범위 제한 없음 (공공데이터포털 표기)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 강남구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602410520)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/gangnam_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_gangnam.csv",
+    "encoding": "cp949"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/gangnam_buildings.json",
+    "min_area_m2": 12.0
+  },
+  "shops": {
+    "zip": "data/raw/buildings/sbiz_shops/sbiz_shops_20260930.zip",
+    "member_contains": "서울"
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/gangnam_dongs.json"
+  },
+  "sites": {
+    "station": {
+      "title": "강남역~역삼역 (고층 업무·고밀 상업·이면 주거)",
+      "bounds": [
+        202000,
+        544000,
+        203500,
+        545000
+      ]
+    },
+    "coex": {
+      "title": "삼성동 코엑스·테헤란로 동단 (랜드마크·업무)",
+      "bounds": [
+        204500,
+        545500,
+        205500,
+        546500
+      ]
+    },
+    "daechi": {
+      "title": "대치동 은마아파트·학원가 (대단지 공동주택)",
+      "bounds": [
+        205500,
+        544000,
+        206500,
+        545000
+      ]
+    },
+    "apgujeong": {
+      "title": "압구정동 (한강변 아파트·상권)",
+      "bounds": [
+        202000,
+        547500,
+        203000,
+        548500
+      ]
+    },
+    "segok": {
+      "title": "세곡동 (저층 주거·신규 택지)",
+      "bounds": [
+        208500,
+        540000,
+        209500,
+        541000
+      ]
+    }
+  },
+  "lod": {
+    "distances_m": [
+      450,
+      1600
+    ],
+    "far_distance_m": 1600,
+    "max_distance_m": 30000,
+    "far_tile_m": 1000,
+    "note": "File lod0 = close, lod1 = mid, far = merged 1 km tiles. Prompt names: LOD2/LOD3 = lod0 here, LOD1 = lod1, LOD0 = far."
+  },
+  "landmarks": [
+    {
+      "key": "trade_tower",
+      "title": "트레이드타워",
+      "name_contains": [
+        "트레이드타워"
+      ],
+      "min_area_m2": 1000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.52,
+        0.66,
+        0.78
+      ]
+    },
+    {
+      "key": "asem_tower",
+      "title": "아셈타워",
+      "name_contains": [
+        "아셈타워"
+      ],
+      "min_area_m2": 1000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.56,
+        0.7,
+        0.8
+      ]
+    },
+    {
+      "key": "parnas_tower",
+      "title": "파르나스타워",
+      "name_contains": [
+        "파르나스타워"
+      ],
+      "min_area_m2": 1000,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.4,
+        0.46,
+        0.52
+      ]
+    },
+    {
+      "key": "posco_center",
+      "title": "POSCO센터",
+      "name_contains": [
+        "포스코센터"
+      ],
+      "min_area_m2": 2000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.72,
+        0.8
+      ]
+    },
+    {
+      "key": "gfc",
+      "title": "강남파이낸스센터",
+      "name_contains": [
+        "강남파이낸스센터"
+      ],
+      "min_area_m2": 2000,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.47,
+        0.52
+      ]
+    },
+    {
+      "key": "gs_tower",
+      "title": "GS타워",
+      "name_contains": [
+        "GS타워"
+      ],
+      "min_area_m2": 2000,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.6,
+        0.7,
+        0.76
+      ]
+    },
+    {
+      "key": "centerfield",
+      "title": "센터필드",
+      "name_contains": [
+        "센터필드"
+      ],
+      "min_area_m2": 1000,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.46,
+        0.5,
+        0.54
+      ]
+    },
+    {
+      "key": "coex",
+      "title": "코엑스",
+      "name_contains": [
+        "코엑스"
+      ],
+      "min_area_m2": 20000,
+      "style": "cultural",
+      "tint": [
+        0.8,
+        0.82,
+        0.84
+      ]
+    },
+    {
+      "key": "hyundai_dept_coex",
+      "title": "현대백화점 무역센터점",
+      "name_contains": [
+        "현대백화점"
+      ],
+      "min_area_m2": 3000,
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.74,
+        0.68
+      ]
+    },
+    {
+      "key": "tower_palace",
+      "title": "타워팰리스",
+      "name_contains": [
+        "타워팰리스"
+      ],
+      "min_area_m2": 800,
+      "style": "tower_glass_dark",
+      "tint": [
+        0.5,
+        0.53,
+        0.56
+      ]
+    }
+  ],
+  "landmark_note": "Landmarks are matched by OSM name. Position, footprint, height and floors come from the same sources as every other building; only the facade style and colour are set here, from general knowledge of the building's appearance (unverified, not a reproduction).",
+  "road_clearance": {
+    "enabled": true,
+    "max_shift_m": 3.0,
+    "trigger": {
+      "carriageway_m2": 1.0,
+      "sidewalk_m2": 3.0
+    },
+    "note": "User decision 2026-12-19: buildings standing on the road model's carriageway or sidewalk are shifted by the smallest translation that clears it (sbg/clearance.py). Set enabled to false and rebuild to get the mapped positions back."
+  }
+}

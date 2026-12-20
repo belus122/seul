@@ -1,0 +1,734 @@
+{
+  "name": "SEOUL ROAD GENESIS",
+  "version": "1.0",
+  "source": {
+    "file": "data/raw/roads/osm_roads.geojson",
+    "title": "OpenStreetMap highway ways for Seoul + 300 m (Geofabrik south-korea extract of 2026-12-13, extracted by the REAL SEOUL project; node ids kept)",
+    "license": "ODbL"
+  },
+  "classes": {
+    "motorway": {
+      "rank": 0,
+      "lane_w": 3.6,
+      "lanes_oneway": 3,
+      "lanes_twoway": 6,
+      "shoulder_l": 1.0,
+      "shoulder_r": 2.5,
+      "grade_max": 0.05,
+      "speed": 80,
+      "smooth_len": 35.0
+    },
+    "trunk": {
+      "rank": 1,
+      "lane_w": 3.5,
+      "lanes_oneway": 3,
+      "lanes_twoway": 6,
+      "shoulder_l": 0.75,
+      "shoulder_r": 1.25,
+      "grade_max": 0.06,
+      "speed": 70,
+      "smooth_len": 30.0
+    },
+    "primary": {
+      "rank": 2,
+      "lane_w": 3.25,
+      "lanes_oneway": 3,
+      "lanes_twoway": 4,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.09,
+      "speed": 50,
+      "smooth_len": 22.0
+    },
+    "secondary": {
+      "rank": 3,
+      "lane_w": 3.0,
+      "lanes_oneway": 2,
+      "lanes_twoway": 4,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.1,
+      "speed": 50,
+      "smooth_len": 18.0
+    },
+    "tertiary": {
+      "rank": 4,
+      "lane_w": 3.0,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.12,
+      "speed": 30,
+      "smooth_len": 14.0
+    },
+    "motorway_link": {
+      "rank": 0,
+      "lane_w": 3.6,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 1.0,
+      "shoulder_r": 1.5,
+      "grade_max": 0.08,
+      "speed": 50,
+      "smooth_len": 22.0
+    },
+    "trunk_link": {
+      "rank": 1,
+      "lane_w": 3.5,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 0.75,
+      "shoulder_r": 1.25,
+      "grade_max": 0.08,
+      "speed": 40,
+      "smooth_len": 22.0
+    },
+    "primary_link": {
+      "rank": 2,
+      "lane_w": 3.25,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.09,
+      "speed": 40,
+      "smooth_len": 18.0
+    },
+    "secondary_link": {
+      "rank": 3,
+      "lane_w": 3.0,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.1,
+      "speed": 30,
+      "smooth_len": 16.0
+    },
+    "tertiary_link": {
+      "rank": 4,
+      "lane_w": 3.0,
+      "lanes_oneway": 1,
+      "lanes_twoway": 2,
+      "shoulder_l": 0.3,
+      "shoulder_r": 0.5,
+      "grade_max": 0.12,
+      "speed": 30,
+      "smooth_len": 14.0
+    },
+    "unclassified": {
+      "rank": 5,
+      "lanes_oneway": 1,
+      "shoulder_l": 0.25,
+      "shoulder_r": 0.25,
+      "grade_max": 0.17,
+      "speed": 30,
+      "smooth_len": 10.0,
+      "minor": true,
+      "lane_w": 3.0,
+      "lanes_twoway": 2
+    },
+    "residential": {
+      "rank": 5,
+      "lanes_oneway": 1,
+      "shoulder_l": 0.25,
+      "shoulder_r": 0.25,
+      "grade_max": 0.17,
+      "speed": 30,
+      "smooth_len": 10.0,
+      "minor": true,
+      "lane_w": 2.75,
+      "lanes_twoway": 2
+    },
+    "living_street": {
+      "rank": 5,
+      "lanes_oneway": 1,
+      "shoulder_l": 0.25,
+      "shoulder_r": 0.25,
+      "grade_max": 0.17,
+      "speed": 30,
+      "smooth_len": 10.0,
+      "minor": true,
+      "lane_w": 4.0,
+      "lanes_twoway": 1
+    },
+    "service": {
+      "rank": 5,
+      "lanes_oneway": 1,
+      "shoulder_l": 0.25,
+      "shoulder_r": 0.25,
+      "grade_max": 0.17,
+      "speed": 30,
+      "smooth_len": 10.0,
+      "minor": true,
+      "lane_w": 3.5,
+      "lanes_twoway": 1,
+      "only_service": [
+        "alley"
+      ]
+    }
+  },
+  "widths_note": "Lane counts come from the OSM lanes tag where present; otherwise the class default above. Lane and shoulder widths are class defaults, not surveyed widths.",
+  "edge_margin": {
+    "bridge": 0.5,
+    "tunnel": 0.9,
+    "ground_expressway": 0.6,
+    "ground_urban": 0.0
+  },
+  "alignment": {
+    "dense_step_m": 1.0,
+    "chord_tolerance_m": 0.03,
+    "min_spacing_m": 2.0,
+    "max_spacing_m": 16.0,
+    "through_angle_deg": 40.0
+  },
+  "test_sites": {
+    "ramp": {
+      "title": "성산대교 북단 분기점 (강변북로-내부순환로-성산로)",
+      "window": [
+        189700,
+        550700,
+        191300,
+        552300
+      ],
+      "views": {
+        "ramps_low": {
+          "location": [
+            -8250.0,
+            -1050.0,
+            95.0
+          ],
+          "target": [
+            -7850.0,
+            -720.0,
+            14.0
+          ],
+          "lens": 26.0
+        },
+        "ramps_close": {
+          "location": [
+            -8010.0,
+            -830.0,
+            34.0
+          ],
+          "target": [
+            -7860.0,
+            -690.0,
+            14.0
+          ],
+          "lens": 24.0
+        },
+        "under_deck": {
+          "location": [
+            -7990.0,
+            -790.0,
+            13.5
+          ],
+          "target": [
+            -7850.0,
+            -690.0,
+            18.0
+          ],
+          "lens": 20.0
+        }
+      }
+    },
+    "tunnel": {
+      "title": "남산1호터널",
+      "window": [
+        199100,
+        548900,
+        200400,
+        550950
+      ],
+      "views": {
+        "portal_south": {
+          "location": [
+            2140.0,
+            -2860.0,
+            88.0
+          ],
+          "target": [
+            2098.0,
+            -2756.0,
+            69.0
+          ],
+          "lens": 28.0
+        },
+        "portal_south_top": {
+          "location": [
+            2128.0,
+            -2790.0,
+            112.0
+          ],
+          "target": [
+            2110.0,
+            -2756.0,
+            66.0
+          ],
+          "lens": 24.0
+        },
+        "portal_south_road": {
+          "location": [
+            2125.0,
+            -2805.0,
+            67.6
+          ],
+          "target": [
+            2100.0,
+            -2760.0,
+            68.0
+          ],
+          "lens": 20.0
+        },
+        "interior": {
+          "location": [
+            1750.0,
+            -2089.0,
+            74.6
+          ],
+          "target": [
+            1777.0,
+            -2142.4,
+            74.0
+          ],
+          "lens": 18.0
+        },
+        "portal_north": {
+          "location": [
+            1362.0,
+            -1312.0,
+            98.0
+          ],
+          "target": [
+            1408.0,
+            -1385.0,
+            81.0
+          ],
+          "lens": 28.0
+        },
+        "streets": {
+          "location": [
+            1080.0,
+            -930.0,
+            260.0
+          ],
+          "target": [
+            1420.0,
+            -1260.0,
+            70.0
+          ],
+          "lens": 28.0
+        },
+        "streets_close": {
+          "location": [
+            1290.0,
+            -1130.0,
+            125.0
+          ],
+          "target": [
+            1420.0,
+            -1270.0,
+            78.0
+          ],
+          "lens": 26.0
+        }
+      }
+    },
+    "junction": {
+      "title": "광화문~시청 교차로군 (세종대로·종로·을지로·새문안로)",
+      "window": [
+        197300,
+        551500,
+        198700,
+        553300
+      ],
+      "views": {
+        "cross_top": {
+          "location": [
+            158.1,
+            62.7,
+            178.5
+          ],
+          "target": [
+            158.1,
+            63.7,
+            28.5
+          ],
+          "lens": 35.0
+        },
+        "cross_oblique": {
+          "location": [
+            103.1,
+            -11.3,
+            70.5
+          ],
+          "target": [
+            158.1,
+            63.7,
+            28.5
+          ],
+          "lens": 28.0
+        },
+        "cross_large_top": {"location": [172.8, 287.6, 178.0], "target": [172.8, 288.6, 28.0], "lens": 35.0},
+        "cross_large_oblique": {"location": [117.8, 213.6, 70.0], "target": [172.8, 288.6, 28.0], "lens": 28.0},
+        "T_oblique": {
+          "location": [
+            530.7,
+            177.7,
+            68.0
+          ],
+          "target": [
+            585.7,
+            252.7,
+            26.0
+          ],
+          "lens": 28.0
+        },
+        "complex_oblique": {
+          "location": [
+            -536.5,
+            1089.3,
+            79.0
+          ],
+          "target": [
+            -481.5,
+            1164.3,
+            37.0
+          ],
+          "lens": 28.0
+        },
+        "ramp_terminal_oblique": {
+          "location": [
+            -66.5,
+            162.1,
+            72.1
+          ],
+          "target": [
+            -11.5,
+            237.1,
+            30.1
+          ],
+          "lens": 28.0
+        },
+        "asymmetric_oblique": {
+          "location": [
+            -64.0,
+            -370.8,
+            72.0
+          ],
+          "target": [
+            -9.0,
+            -295.8,
+            30.0
+          ],
+          "lens": 28.0
+        },
+        "Y_oblique": {
+          "location": [
+            37.2,
+            -359.3,
+            71.4
+          ],
+          "target": [
+            92.2,
+            -284.3,
+            29.4
+          ],
+          "lens": 28.0
+        },
+        "merge_top": {
+          "location": [
+            -148.2,
+            886.4,
+            183.7
+          ],
+          "target": [
+            -148.2,
+            887.4,
+            33.7
+          ],
+          "lens": 35.0
+        },
+        "merge_oblique": {
+          "location": [
+            -203.2,
+            812.4,
+            75.7
+          ],
+          "target": [
+            -148.2,
+            887.4,
+            33.7
+          ],
+          "lens": 28.0
+        }
+      }
+    },
+    "elevated": {
+      "title": "내부순환로 홍제천 고가 ~ 홍지문터널 서측 입구",
+      "window": [
+        193500,
+        552800,
+        196600,
+        555600
+      ],
+      "views": {
+        "viaduct_air": {
+          "location": [
+            -3944.913796465968,
+            1059.3910784215225,
+            128.42908914033737
+          ],
+          "target": [
+            -3770.140117146162,
+            1309.6992105647223,
+            38.429089140337375
+          ],
+          "lens": 28.0
+        },
+        "viaduct_deck": {
+          "location": [
+            -3798.454992514338,
+            1299.5864546156904,
+            41.62908914033738
+          ],
+          "target": [
+            -3696.7577499649933,
+            1341.5587175742185,
+            39.429089140337375
+          ],
+          "lens": 22.0
+        },
+        "portal_west": {
+          "location": [
+            -1950.0,
+            3170.0,
+            97.0
+          ],
+          "target": [
+            -1838.0,
+            3140.0,
+            73.0
+          ],
+          "lens": 28.0
+        },
+        "under_viaduct": {
+          "location": [
+            -3690.0,
+            1255.0,
+            24.5
+          ],
+          "target": [
+            -3780.0,
+            1310.0,
+            31.0
+          ],
+          "lens": 20.0
+        }
+      }
+    },
+    "streets": {
+      "title": "정릉동 생활도로 (좁은 골목 교차로·급한 굽이·막다른 길)",
+      "window": [201900, 557250, 202450, 557700],
+      "views": {
+        "streets_top": {"location": [4171.6, 5442.6, 301.0], "target": [4171.6, 5443.6, 41.0], "lens": 35.0},
+        "tee_top": {"location": [4117.5, 5450.6, 89.7], "target": [4117.5, 5451.6, 44.7], "lens": 35.0},
+        "tee_oblique": {"location": [4092.5, 5416.6, 66.7], "target": [4117.5, 5451.6, 44.7], "lens": 28.0},
+        "bend_top": {"location": [4251.9, 5523.1, 108.7], "target": [4251.9, 5524.1, 38.7], "lens": 35.0}
+      }
+    }
+  },
+  "profile": {
+    "note": "Road heights are modelled, not surveyed. All values below are engineering assumptions unless a line says otherwise.",
+    "ground_lift_m": 0.12,
+    "fill_between_bridges_m": 150.0,
+    "clearance_land_m": 6.5,
+    "clearance_per_layer_m": 5.5,
+    "clearance_water_m": 17.0,
+    "abutment_height_m": 1.0,
+    "min_clear_land_m": 2.0,
+    "min_clear_water_m": 3.0,
+    "tunnel_depth_m": 6.5,
+    "clear_under_bridge_m": 7.0,
+    "clear_in_tunnel_m": 6.5,
+    "clear_note": "clear_under_bridge = 4.8 m headroom + 2.2 m deck; clear_in_tunnel = 4.8 m headroom + lining and cover",
+    "weight_bridge": 0.05,
+    "weight_tunnel": 0.02,
+    "weight_deck_observation": 2.0,
+    "weight_hard": 5000.0,
+    "lambda_grade": 4.0,
+    "rounds": 5,
+    "active_set_iterations": 14,
+    "trench_depth_m": 1.5,
+    "max_cut_expressway_m": 8.0,
+    "max_cut_urban_m": 4.0
+  },
+  "geometry": {
+    "note": "Dimensions of structures are typical values for Korean urban expressways and arterials, chosen by the modeller. They are not taken from as-built drawings.",
+    "width_taper_m": 30.0,
+    "crossfall": 0.02,
+    "superelevation_gain": 12.0,
+    "superelevation_max": 0.06,
+    "zone_search_m": 260.0,
+    "zone_margin_m": 1.5,
+    "fillet_merge_m": 1.2,
+    "junction_note": "At-grade junctions: kerb-return radius of the pavement edge by the lower class of the two roads meeting at a corner, and junction markings (crosswalk 4 m wide with 0.45 m bars, stop line 0.45 m, lane arrows, solid lane lines on the approach) placed by distance back from the junction mouth. Typical Korean urban values chosen by the modeller, not surveyed.",
+    "corner_radius_m": {
+      "motorway": 12.0,
+      "trunk": 12.0,
+      "primary": 10.0,
+      "secondary": 8.0,
+      "tertiary": 6.0,
+      "minor": 4.0
+    },
+    "zone_close_m": 0.3,
+    "cluster_note": "Junction nodes joined by a piece no longer than the half-widths of the roads crossing at its two ends plus cluster_margin_m are one junction: kerb returns are built between its outer legs only.",
+    "cluster_margin_m": 1.0,
+    "zone_min_strip_m": 10.0,
+    "zone_hole_min_m2": 2.0,
+    "zone_island_note": "Inside an intersection a hole in the pavement stays open (a kerbed traffic island) only if it is at least zone_island_min_m2 large and zone_island_min_width_m wide; smaller leftovers are paved. The area between the nodes of one crossing (nodes linked within crossing_core_link_m, hull up to crossing_core_max_m2) is paved, and so is the median of a divided road from the crossing to the far side of its crosswalk.",
+    "zone_island_min_m2": 15.0,
+    "zone_island_min_width_m": 3.0,
+    "crossing_core_link_m": 40.0,
+    "crossing_core_max_m2": 4000.0,
+    "join_angle_deg": 45.0,
+    "split_angle_deg": 80.0,
+    "join_note": "A node is a join, not a crossing (surface.crossing_kind): a one-way road arriving within join_angle_deg of one arm of a road that passes through (a slip road joining it), or within split_angle_deg of that arm if it is a one-way roadway leaving the node (the road becomes a divided one; the two carriageways open like a V). A join has no crosswalks of its own.",
+    "zone_mesh": {
+      "note": "Junction surface mesh: outline simplified to simplify_m and divided to edge_m; interior points on rings levels_m [distance in, spacing] from the outline, then a hexagonal grid of grid_m [min, max] spacing (by the junction's size).",
+      "simplify_m": 0.03,
+      "relax_rounds": 12,
+      "edge_m": 4.0,
+      "levels_m": [
+        [
+          1.2,
+          2.0
+        ],
+        [
+          3.0,
+          4.5
+        ]
+      ],
+      "grid_m": [
+        5.0,
+        12.0
+      ]
+    },
+    "median_gap_m": 1.0,
+    "median_hold_m": 45.0,
+    "median_joint_m": 0.5,
+    "median_island_max_m": 12.0,
+    "side_gap_reach_m": 14.0,
+    "width_change_rate": 0.1,
+    "crosswalk_m": [
+      1.0,
+      5.0
+    ],
+    "crosswalk_bar_m": 0.45,
+    "stop_line_m": [
+      7.0,
+      7.45
+    ],
+    "approach_solid_m": 30.0,
+    "arrow_m": [
+      12.0,
+      17.0
+    ],
+    "junction_rebuild": {
+      "note": "Junction reconstruction (docs/roads/JUNCTION_RECONSTRUCTION_PLAN.md). Junctions of these types get the new generator unless their id is listed in config/junction_overrides.json. cross_large: some arm has large_lanes_per_direction or more lanes per direction; its approaches get a 6 m crosswalk, the stop line 2 m behind it and the arrows moved back to match. New generator: left-turn guide lines (dashed white, width / [dash, gap]) across the junction where the chord between the two lane mouths lies in guide_chord_m. Model assumptions after the general values of the Korean road marking rules (no reference images were supplied).",
+      "types": ["cross", "cross_large", "T"],
+      "large_lanes_per_direction": 3,
+      "crosswalk_large_m": [1.0, 7.0],
+      "stop_line_large_m": [9.0, 9.45],
+      "arrow_large_m": [14.0, 19.0],
+      "guide_width_m": 0.15,
+      "guide_dash_m": [1.0, 1.0],
+      "guide_chord_m": [8.0, 90.0]
+    },
+    "marking_lift_m": 0.02,
+    "marking_step_m": 2.5,
+    "line_width_m": 0.15,
+    "line_width_expressway_m": 0.2,
+    "dash_expressway_m": [
+      8.0,
+      12.0
+    ],
+    "dash_urban_m": [
+      3.0,
+      5.0
+    ],
+    "kerb_height_m": 0.15,
+    "kerb_note": "A kerb / sidewalk run that ends where no kerb follows comes down to the pavement over kerb_ramp_m (dropped kerb); the back of a sidewalk changes its width by at most kerb_width_rate per metre; a hole in an intersection's pavement up to island_cap_max_m2 is a traffic island with a flat top (paved up to island_paved_max_m2, planted above).",
+    "kerb_ramp_m": 1.5,
+    "kerb_width_rate": 0.5,
+    "island_cap_max_m2": 2500.0,
+    "island_paved_max_m2": 150.0,
+    "sidewalk_width_m": 3.0,
+    "verge_width_m": 1.0,
+    "buildings_note": "Buildings the heritage layer models (buildings_path, written by scripts/build_heritage.py: measured OSM footprints with the height range of each model) are faces a roadside stops at: a sidewalk or verge, whose width is a standard estimate, is cut back to building_gap_m short of a footprint standing at its level (road height between the model's base - building_below_m and its top). A carriageway whose lane count is a class default (no lanes tag) is narrowed on the building's side to building_clear_m off the footprint, never below building_min_half_m, tapering at width_change_rate (surface.fit_to_buildings); a road with a mapped lane count keeps its width, and where its carriageway still reaches a building checks report building_on_pavement. Without the file the roads are built as before.",
+    "buildings_path": "output/heritage/footprints.json",
+    "building_gap_m": 0.05,
+    "building_below_m": 3.0,
+    "building_clear_m": 0.3,
+    "building_min_half_m": 1.0,
+    "fill_slope": 1.5,
+    "retaining_wall_above_m": 3.0,
+    "barrier_median_height_m": 1.27,
+    "parapet_height_m": 1.0,
+    "guardrail_height_m": 0.78,
+    "deck_slab_m": 0.45,
+    "girder_depth_m": 2.2,
+    "girder_inset_m": 1.6,
+    "girder_taper_m": 0.5,
+    "pier_span_m": 40.0,
+    "pier_span_ramp_m": 30.0,
+    "pier_cap_height_m": 1.6,
+    "pier_min_height_m": 2.0,
+    "tunnel_wall_m": 5.0,
+    "tunnel_arch_rise_m": 2.2,
+    "tunnel_spring_m": 3.4,
+    "tunnel_panel_m": 3.0,
+    "tunnel_walkway_m": 0.25,
+    "tunnel_bored_cover_m": 14.0,
+    "tunnel_shell_m": 0.8,
+    "portal_margin_m": 3.5,
+    "portal_above_m": 2.2,
+    "wing_wall_m": 10.0,
+    "noise_barrier_height_m": 4.0,
+    "noise_barrier_snap_m": 12.0,
+    "light_spacing_m": 40.0,
+    "light_height_m": 11.0,
+    "terrain_floor_below_m": 0.35,
+    "neighbour_search_m": 30.0,
+    "neighbour_level_m": 2.5,
+    "neighbour_path_slack_m": 6.0,
+    "level_note": "Roads that join at a node share pavement near it; once they differ in height by joined_split_level_m (and less than neighbour_level_m) they are kept apart like any neighbouring carriageways. Footprints that lie above each other (difference of neighbour_level_m or more) are not shared pavement, and a strip never cuts the surface of another road that is zone_level_m higher or lower.",
+    "joined_split_level_m": 0.4,
+    "grade_split_m": 1.2,
+    "zone_level_m": 1.0,
+    "level_mix_m": 1.5,
+    "footprint_overlap_min_m2": 0.25,
+    "lod1_tolerance_m": 0.25,
+    "lod2_tolerance_m": 1.0,
+    "wing_wall_flare_deg": 25.0,
+    "earthwork_note": "Slopes as horizontal per vertical (1:n), typical Korean design values for soil cuts and fills; not surveyed.",
+    "cut_slope": 1.2,
+    "embankment_max_expressway_m": 10.0,
+    "earthwork_reach_m": 40.0,
+    "earthwork_cap_reach_m": 60.0,
+    "backfill_below_coping_m": 0.3,
+    "portal_back_m": 15.0,
+    "portal_apron_extra_m": 2.0,
+    "wing_wall_thickness_m": 0.5,
+    "twin_portal_search_m": 40.0,
+    "twin_portal_gap_m": 30.0
+  },
+  "noise_barriers": {
+    "file": "data/raw/roads/osm_noise_barriers.json",
+    "title": "OpenStreetMap ways tagged wall=noise_barrier (Overpass API)",
+    "note": "Only 129 ways are mapped in Seoul. Barriers are built where these lines run beside a modelled road; unmapped barriers are not invented."
+  },
+  "minor_note": "Minor streets (residential, unclassified, living_street, service=alley) are built as plain carriageways: no lane markings, kerbs, sidewalks or lights, and they are not drawn at the far LOD. Other service roads (parking aisles, driveways, roads inside housing estates) are not built."
+}

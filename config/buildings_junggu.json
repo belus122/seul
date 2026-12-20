@@ -1,0 +1,1143 @@
+{
+  "district": {
+    "name": "중구",
+    "name_en": "Jung-gu",
+    "osm_relation": 2419947,
+    "sigungu_code": "11140",
+    "note": "Outline from data/raw/osm/seoul_districts.json (the terrain project's district file). This file is laid over config/buildings.json: run the building scripts with --district junggu."
+  },
+  "id_prefix": "JG",
+  "paths": {
+    "data": "data/buildings_junggu",
+    "out": "output/buildings_junggu",
+    "docs": "docs/buildings/junggu",
+    "overrides": "config/building_overrides_junggu.json"
+  },
+  "downloads": [
+    {
+      "source": "seoul_ledger",
+      "kind": "post",
+      "title": "서울시 건축물대장 표제부 (서울 열린데이터광장 OA-22424), 시군구코드명에 '중구'가 든 행",
+      "url": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+      "form": {
+        "srvType": "S",
+        "infId": "OA-22424",
+        "serviceKind": "1",
+        "pageNo": "1",
+        "gridTotalCnt": "80000",
+        "ssUserId": "SAMPLE_VIEW",
+        "strWhere": "",
+        "strOrderby": "",
+        "filterCol": "SGG_CD_NM",
+        "txtFilter": "중구"
+      },
+      "referer": "https://data.seoul.go.kr/dataList/OA-22424/S/1/datasetView.do",
+      "file": "data/raw/buildings/seoul_ledger/OA-22424_junggu.csv",
+      "encoding": "cp949",
+      "license": "이용허락범위 제한 없음 (서울 열린데이터광장 표기)"
+    },
+    {
+      "source": "osm_buildings",
+      "kind": "overpass",
+      "title": "OpenStreetMap building / building:part 도형, 중구 경계 상자 + 여유",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:600][bbox:37.5400,126.9570,37.5760,127.0310];(way[\"building\"];relation[\"building\"];way[\"building:part\"];relation[\"building:part\"];);out geom;",
+      "file": "data/raw/buildings/osm/junggu_buildings.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_dongs",
+      "kind": "overpass",
+      "title": "OpenStreetMap 행정동 경계 (admin_level=8), 중구 안",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:180];area(3602419947)->.g;relation[\"boundary\"=\"administrative\"][\"admin_level\"=\"8\"](area.g);out geom;",
+      "file": "data/raw/buildings/osm/junggu_dongs.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_grounds",
+      "kind": "overpass",
+      "title": "OpenStreetMap 토지이용(공사장 포함)·공원·주차장·수목 도형, 중구 경계 상자",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:37.5400,126.9570,37.5760,127.0310];(way[\"landuse\"];relation[\"landuse\"];way[\"leisure\"~\"^(park|garden|pitch|playground|golf_course)$\"];relation[\"leisure\"~\"^(park|garden)$\"];way[\"amenity\"=\"parking\"];way[\"natural\"~\"^(wood|scrub|grassland|tree_row)$\"];relation[\"natural\"=\"wood\"];node[\"natural\"=\"tree\"];way[\"construction\"];way[\"highway\"=\"construction\"];);out geom;",
+      "file": "data/raw/buildings/osm/junggu_grounds.json",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    },
+    {
+      "source": "osm_station",
+      "kind": "get",
+      "title": "OpenStreetMap 원자료, 서울역 일대 (역사 relation 7307085, 승강장 14면, 선로): OSM API map 호출",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=126.9670,37.5515,126.9745,37.5585",
+      "file": "data/raw/buildings/osm/junggu_station_map.osm",
+      "license": "ODbL (© OpenStreetMap contributors)"
+    }
+  ],
+  "ledger": {
+    "file": "data/raw/buildings/seoul_ledger/OA-22424_junggu.csv",
+    "encoding": "cp949"
+  },
+  "osm": {
+    "file": "data/raw/buildings/osm/junggu_buildings.json",
+    "min_area_m2": 12.0,
+    "building_relations": true,
+    "include": [
+      "relation/16474080",
+      "relation/7307085"
+    ],
+    "note": "building_relations: OSM type=building relations take their outline member as the footprint. include: border landmarks whose footprint lies outside the district outline (남산서울타워 about 30 m inside 용산구; 서울역 relation 7307085, 용산구 동자동 한강대로 405, of which 6 % lies in 중구); their building:part volumes come with them. split: a multipolygon whose outer rings are separate volumes becomes one building per ring, id '<relation>-<k>' numbered from south to north.",
+    "split": [
+      "relation/7307085"
+    ]
+  },
+  "consistency": {
+    "min_floor_difference": 3,
+    "floor_difference_share": 0.3,
+    "weak_matches": [
+      "address_group",
+      "interpolated"
+    ],
+    "note": "Same rule as 종로구 (sbg/consistency.py)."
+  },
+  "dongs": {
+    "file": "data/raw/buildings/osm/junggu_dongs.json"
+  },
+  "clsm": {
+    "shp": "data/raw/buildings/clsm/South_Korea_build_final.shp",
+    "min_area_m2": 25.0,
+    "max_osm_overlap": 0.1,
+    "max_road_share": 0.3,
+    "note": "Footprints OSM has not drawn (same rule as 서초구). The national file was downloaded for 서초구 and is shared."
+  },
+  "survey2018": {
+    "zip": "data/raw/buildings/seoul_survey2018/OA-15944.zip",
+    "epsg": 5179,
+    "min_area_m2": 40.0,
+    "represented_within_m": 2.0,
+    "min_kept_share": 0.6,
+    "note": "Seoul's 2018 building inventory, shared with 서초구 (same rules)."
+  },
+  "elevators": {
+    "file": "data/raw/buildings/elevator/elevator_buildings_20251212.csv"
+  },
+  "renewal_guard": {
+    "since_year": 2018,
+    "buffer_m": 25.0,
+    "note": "Same rule as 서초구: older sources are not used near buildings approved in since_year or later."
+  },
+  "grounds": {
+    "file": "data/raw/buildings/osm/junggu_grounds.json"
+  },
+  "trees": {
+    "complex_spacing_m": 9.0,
+    "park_spacing_m": 12.0,
+    "street_spacing_m": 8.0,
+    "max_wood_m2": 60000,
+    "max_distance_m": 800,
+    "note": "Generic planting (sbg/grounds.py), same rules as 서초구."
+  },
+  "heritage_exclusion": {
+    "min_overlap": 0.3,
+    "site_rule": "centroid",
+    "note": "덕수궁, 숭례문, 환구단, 명동성당, 구 서울역사, 한국은행 본관 and the other listed buildings are modelled by the heritage layer (output/heritage); the same rule as 종로구 (sbg/heritage_link.py). Build the heritage layer (H2) first."
+  },
+  "hanok": {
+    "max_floors": 2,
+    "max_area_ratio": 3.0,
+    "uses": [
+      "residential",
+      "cultural_other"
+    ],
+    "note": "Same rule as 종로구 (sbg/hanok.py): register rows with a timber structure and a clay-tile roof, at most max_floors floors. 중구 adds 'uses': timber shop-houses of 을지로·충무로 (근린생활·판매 use) keep the ordinary generator with the register's pitched tile roof, because their street fronts are shopfronts, not hanok fronts."
+  },
+  "sites": {
+    "sogong": {
+      "title": "소공동·시청·정동 (업무·호텔·공공기관, 덕수궁 주변)",
+      "bounds": [
+        197500,
+        551500,
+        198500,
+        552500
+      ]
+    },
+    "myeongdong": {
+      "title": "명동 (백화점·호텔·중층 상가, 보행 상권, 명동성당)",
+      "bounds": [
+        198000,
+        551000,
+        199500,
+        552000
+      ]
+    },
+    "euljiro": {
+      "title": "을지로3·4가·세운상가 (노후 도심 상가·공구·인쇄 골목, 재개발 고층)",
+      "bounds": [
+        199000,
+        551500,
+        200500,
+        552500
+      ]
+    },
+    "namdaemun": {
+      "title": "남대문시장·숭례문·회현동 (전통시장 밀집 상가)",
+      "bounds": [
+        197500,
+        551000,
+        198500,
+        551500
+      ]
+    },
+    "station": {
+      "title": "서울역·서울스퀘어·중림동 (역세권 업무, 철도)",
+      "bounds": [
+        196500,
+        550000,
+        198000,
+        551500
+      ]
+    },
+    "ddp": {
+      "title": "동대문디자인플라자·동대문 상권·광희동",
+      "bounds": [
+        200500,
+        551500,
+        201500,
+        552500
+      ]
+    },
+    "namsan": {
+      "title": "남산·N서울타워·남산골한옥마을·필동",
+      "bounds": [
+        198500,
+        549500,
+        200000,
+        551500
+      ]
+    },
+    "jangchung": {
+      "title": "장충동 (호텔·체육관·국립극장·동국대, 남산 기슭)",
+      "bounds": [
+        199500,
+        550000,
+        201000,
+        551500
+      ]
+    },
+    "sindang": {
+      "title": "신당동·황학동 (생활 상권·시장·다세대)",
+      "bounds": [
+        201000,
+        551500,
+        202500,
+        552500
+      ]
+    },
+    "yaksu": {
+      "title": "약수동·청구동·다산동 (경사지 주거)",
+      "bounds": [
+        200500,
+        550000,
+        202000,
+        551500
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "key": "ddp",
+      "title": "동대문디자인플라자 (DDP)",
+      "osm": [
+        "relation/10647068"
+      ],
+      "model": "blob",
+      "category": "cultural",
+      "class": "A",
+      "tint": [
+        0.74,
+        0.75,
+        0.77
+      ],
+      "shoulder_m": 15.0,
+      "swell": 0.34,
+      "reference": {
+        "data": "외곽 OSM relation/10647068, 높이·층수 건축물대장",
+        "estimates": "곡면 외피의 어깨 반경 15 m, 평면이 깊은 곳이 높아지는 비율 0.34, 패널 색은 모형의 가정 (알루미늄 패널 비정형 외피라는 일반 자료). 개구부·잔디 지붕·지하 광장은 만들지 않음"
+      }
+    },
+    {
+      "key": "n_seoul_tower",
+      "title": "남산서울타워 (N서울타워)",
+      "osm": [
+        "relation/16474080"
+      ],
+      "model": "mast_tower",
+      "category": "cultural",
+      "class": "A",
+      "rename": true,
+      "tint": [
+        0.84,
+        0.83,
+        0.8
+      ],
+      "reference": {
+        "data": "기단 건물 외곽, 전망대 2개 층의 높이(88–100 m, 100–112 m)와 반경, 축대 반경, 최고 높이 236.7 m는 OSM building:part 태그. 행정구역상 용산구 용산동2가(구 경계에서 약 30 m)",
+        "estimates": "축대의 아래쪽 굵기 증가(35 %), 철탑의 굵기와 적·백 띠 색은 모형의 가정"
+      }
+    },
+    {
+      "key": "city_hall",
+      "title": "서울특별시청 신청사",
+      "osm": [
+        "way/198561926"
+      ],
+      "model": "wave",
+      "category": "public",
+      "class": "A",
+      "tint": [
+        0.6,
+        0.75,
+        0.84
+      ],
+      "front_towards": [
+        198039,
+        551864
+      ],
+      "lean_m": 9.0,
+      "reference": {
+        "data": "외곽 OSM, 13층 53.5 m 건축물대장. 앞면 방향은 옛 청사(서울도서관) 도형의 중심 쪽",
+        "estimates": "유리 앞면이 위로 갈수록 9 m 내밀고 꼭대기에서 둥글게 말리는 형태는 일반 자료에 따른 가정"
+      }
+    },
+    {
+      "key": "post_tower",
+      "title": "서울중앙우체국 (포스트타워)",
+      "osm": [
+        "way/775236382"
+      ],
+      "model": "split",
+      "category": "public",
+      "class": "B",
+      "rename": true,
+      "tint": [
+        0.56,
+        0.68,
+        0.78
+      ],
+      "split_from": 0.48,
+      "gap_top": 0.24,
+      "reference": {
+        "data": "외곽·층수 OSM/건축물대장",
+        "estimates": "중간 높이에서 둘로 갈라져 위로 벌어지는 형태(갈라지는 높이 48 %, 꼭대기 틈 길이의 24 %)는 일반 자료에 따른 가정. 도형 전체를 타워로 세워 저층부가 구분되지 않는다"
+      }
+    },
+    {
+      "key": "jangchung_arena",
+      "title": "장충체육관",
+      "osm": [
+        "way/261343879"
+      ],
+      "model": "dome",
+      "category": "cultural",
+      "class": "B",
+      "style": "cultural",
+      "tint": [
+        0.86,
+        0.85,
+        0.82
+      ],
+      "rise_ratio": 0.42,
+      "roof_colour": [
+        0.8,
+        0.81,
+        0.82
+      ],
+      "reference": {
+        "data": "외곽 OSM, 높이 26.5 m 건축물대장",
+        "estimates": "돔 지붕이 높이에서 차지하는 비율 0.42와 색은 가정"
+      }
+    },
+    {
+      "key": "seoul_square",
+      "title": "서울스퀘어",
+      "osm": [
+        "way/216477743"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.58,
+        0.37,
+        0.28
+      ],
+      "class": "B"
+    },
+    {
+      "key": "lotte_dept",
+      "title": "롯데백화점 본점",
+      "osm": [
+        "way/233592424"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.84,
+        0.8,
+        0.74
+      ],
+      "category": "retail",
+      "class": "B",
+      "rename": true,
+      "floors": 14,
+      "floors_source": "landmark_estimate",
+      "height": 68.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "height": "자동 대조가 같은 필지(소공동 1)의 호텔 고층부 행(37층 150 m)을 붙였고 OSM 태그(35층 147 m)도 호텔 값으로 보인다. 백화점 본관은 지상 14층(일반 자료, 미검증)으로 두고 높이는 층수 환산 추정"
+      }
+    },
+    {
+      "key": "lotte_hotel",
+      "title": "롯데호텔 서울 본관",
+      "osm": [
+        "way/117914845"
+      ],
+      "style": "hotel",
+      "tint": [
+        0.8,
+        0.75,
+        0.66
+      ],
+      "class": "B"
+    },
+    {
+      "key": "lotte_hotel_new",
+      "title": "롯데호텔 서울 신관",
+      "osm": [
+        "way/768393718"
+      ],
+      "style": "hotel",
+      "tint": [
+        0.78,
+        0.74,
+        0.68
+      ],
+      "category": "hotel",
+      "class": "B",
+      "rename": true
+    },
+    {
+      "key": "shinsegae_main",
+      "title": "신세계백화점 본점 더 리저브 (본관)",
+      "osm": [
+        "way/301284818"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.8,
+        0.76,
+        0.68
+      ],
+      "class": "B"
+    },
+    {
+      "key": "shinsegae_new",
+      "title": "신세계백화점 본점 디 에스테이트 (신관)",
+      "osm": [
+        "way/781964195"
+      ],
+      "style": "retail_box",
+      "tint": [
+        0.78,
+        0.74,
+        0.68
+      ],
+      "class": "B"
+    },
+    {
+      "key": "seoul_library",
+      "title": "서울도서관 (옛 서울특별시청사)",
+      "osm": [
+        "relation/10757525"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.74,
+        0.72,
+        0.68
+      ],
+      "category": "public",
+      "class": "B"
+    },
+    {
+      "key": "doota",
+      "title": "두산타워 (두타몰)",
+      "osm": [
+        "relation/10755246"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.5,
+        0.62,
+        0.72
+      ],
+      "class": "B"
+    },
+    {
+      "key": "sk_t_tower",
+      "title": "SK T타워",
+      "osm": [
+        "way/358295175"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.44,
+        0.58,
+        0.7
+      ],
+      "class": "B"
+    },
+    {
+      "key": "center1",
+      "title": "미래에셋센터원빌딩",
+      "osm": [
+        "way/358295173"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.56,
+        0.68,
+        0.78
+      ],
+      "class": "C"
+    },
+    {
+      "key": "ferrum",
+      "title": "페럼타워",
+      "osm": [
+        "way/223165016"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.4,
+        0.46,
+        0.52
+      ],
+      "class": "C"
+    },
+    {
+      "key": "signature",
+      "title": "시그니쳐 타워",
+      "osm": [
+        "way/358300384"
+      ],
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.72,
+        0.8
+      ],
+      "class": "C"
+    },
+    {
+      "key": "pine_avenue",
+      "title": "파인에비뉴",
+      "osm": [
+        "way/404201567"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.46,
+        0.5,
+        0.54
+      ],
+      "class": "C"
+    },
+    {
+      "key": "sfc",
+      "title": "서울파이낸스센터",
+      "osm": [
+        "way/332565592"
+      ],
+      "style": "office_grid_stone",
+      "tint": [
+        0.72,
+        0.68,
+        0.64
+      ],
+      "class": "C"
+    },
+    {
+      "key": "plaza_hotel",
+      "title": "더플라자호텔",
+      "osm": [
+        "way/233593619"
+      ],
+      "style": "hotel",
+      "tint": [
+        0.7,
+        0.66,
+        0.6
+      ],
+      "class": "C"
+    },
+    {
+      "key": "press_center",
+      "title": "한국프레스센터",
+      "osm": [
+        "way/233593617"
+      ],
+      "style": "tower_band",
+      "tint": [
+        0.56,
+        0.54,
+        0.52
+      ],
+      "class": "C"
+    },
+    {
+      "key": "shilla",
+      "title": "서울신라호텔",
+      "osm": [
+        "way/268851642"
+      ],
+      "style": "hotel",
+      "tint": [
+        0.62,
+        0.5,
+        0.4
+      ],
+      "class": "C",
+      "category": "hotel",
+      "floors": 20,
+      "floors_source": "osm_tag",
+      "reference": {
+        "height": "자동 대조가 붙인 대장 행(3층)은 저층 부속동의 것. 층수는 OSM building:levels=20, 높이 83.2 m는 OSM building:part 값"
+      }
+    },
+    {
+      "key": "haeoreum",
+      "title": "국립극장 해오름극장",
+      "osm": [
+        "way/486317489"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.86,
+        0.84,
+        0.8
+      ],
+      "category": "cultural",
+      "class": "B",
+      "floors": 4,
+      "floors_source": "landmark_estimate",
+      "height": 30.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "height": "자동 대조가 붙인 대장 행(2층 8.5 m)은 부속 건물의 것으로 보인다. 대극장 본관으로서 4층 30 m는 추정(실측·대장 값 없음)"
+      }
+    },
+    {
+      "key": "daloreum",
+      "title": "국립극장 달오름극장",
+      "osm": [
+        "way/486317490"
+      ],
+      "style": "cultural",
+      "tint": [
+        0.84,
+        0.82,
+        0.78
+      ],
+      "category": "cultural",
+      "class": "C"
+    },
+    {
+      "key": "sewoon",
+      "title": "세운상가군 (세운·청계·대림·삼풍·PJ호텔·신성·진양)",
+      "osm": [
+        "way/26658456",
+        "way/945015848",
+        "way/767122568",
+        "way/945015849",
+        "way/765964703",
+        "way/767122567",
+        "way/767122566"
+      ],
+      "style": "shop_panel",
+      "tint": [
+        0.66,
+        0.65,
+        0.63
+      ],
+      "class": "C"
+    },
+    {
+      "key": "pyounghwa",
+      "title": "평화시장",
+      "osm": [
+        "way/759409643",
+        "way/628936822"
+      ],
+      "style": "shop_tile",
+      "tint": [
+        0.72,
+        0.7,
+        0.66
+      ],
+      "category": "retail",
+      "class": "C"
+    },
+    {
+      "key": "namsangol",
+      "title": "남산골한옥마을",
+      "name_contains": [
+        "남산골한옥",
+        "한국의집",
+        "옥인동 윤씨",
+        "피금정",
+        "서울남산국악당"
+      ],
+      "model": "hanok",
+      "category": "cultural",
+      "class": "B",
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "reference": "남산골한옥마을·한국의집의 한옥(이전·복원·재현 건물, 일반 자료). 대장 행이 없거나 단지 단위여서 층수 1과 지붕 형식은 추정. 지정 가옥 4동은 역사유산 레이어가 만든다"
+    },
+    {
+      "key": "goodmorning_city",
+      "title": "굿모닝시티",
+      "osm": [
+        "way/358284628"
+      ],
+      "style": "shop_glass",
+      "tint": [
+        0.52,
+        0.6,
+        0.66
+      ],
+      "class": "C"
+    },
+    {
+      "key": "hello_apm",
+      "title": "헬로apm",
+      "osm": [
+        "way/358283250"
+      ],
+      "style": "shop_glass",
+      "tint": [
+        0.46,
+        0.52,
+        0.58
+      ],
+      "class": "C"
+    },
+    {
+      "key": "migliore",
+      "title": "동대문 밀리오레",
+      "osm": [
+        "way/348649722"
+      ],
+      "style": "shop_glass",
+      "tint": [
+        0.58,
+        0.64,
+        0.68
+      ],
+      "class": "C"
+    },
+    {
+      "key": "hyundai_outlet",
+      "title": "현대시티아울렛 동대문점",
+      "osm": [
+        "way/380096905"
+      ],
+      "style": "tower_glass_dark",
+      "tint": [
+        0.42,
+        0.46,
+        0.5
+      ],
+      "class": "C"
+    },
+    {
+      "key": "seoul_station_south",
+      "title": "서울역 남측동 (코레일)",
+      "osm": [
+        "relation/7307085-1"
+      ],
+      "model": "station",
+      "category": "public",
+      "class": "B",
+      "rename": true,
+      "style": "office_ribbon",
+      "tint": [
+        0.74,
+        0.76,
+        0.78
+      ],
+      "floors": 6,
+      "floors_source": "survey_2018",
+      "height": 27.0,
+      "height_source": "landmark_estimate",
+      "rail": [
+        197280,
+        549950,
+        197570,
+        550500
+      ],
+      "reference": {
+        "data": "서울역 복합역사 OSM relation/7307085 (외곽 고리 3개, 용산구 동자동 한강대로 405). 층수는 서울시 2018 건물 조사(OA-15944) 같은 자리의 기록. 높이는 층수로 환산한 추정(선로 위 바닥 9 m + 층고) — 남쪽 고리 20,203 ㎡, 조사 '코레일한국철도공사' 6층 20,319 ㎡",
+        "estimates": "입면·색, 선로 위 바닥 높이, 기둥 배치. 승강장·선로(OSM)와 승강장 지붕(가정)을 이 건물과 함께 그린다"
+      }
+    },
+    {
+      "key": "seoul_station",
+      "title": "서울역 (민자역사 본관)",
+      "osm": [
+        "relation/7307085-2"
+      ],
+      "model": "station",
+      "category": "public",
+      "class": "A",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.6,
+        0.74,
+        0.84
+      ],
+      "floors": 5,
+      "floors_source": "survey_2018",
+      "height": 26.0,
+      "height_source": "landmark_estimate",
+      "canopy": {
+        "depth_m": 7.0,
+        "bearing_deg": 90.0
+      },
+      "reference": {
+        "data": "서울역 복합역사 OSM relation/7307085 (외곽 고리 3개, 용산구 동자동 한강대로 405). 층수는 서울시 2018 건물 조사(OA-15944) 같은 자리의 기록. 높이는 층수로 환산한 추정(선로 위 바닥 9 m + 층고) — 가운데 고리 20,153 ㎡, 조사 '서울통합민자역사' 5층 19,168 ㎡. 지하 2층·지상 5층, 2003년 개장(경향신문 2004-01, 한국민족문화대백과)",
+        "estimates": "유리 커튼월 입면과 색, 광장 쪽 차양(7 m), 선로 위 바닥 높이. 2000년 계획의 높이 제한(옛 역사 돔 하단 이하)은 수치로 확인하지 못해 반영하지 않았다"
+      },
+      "rail": [
+        197280,
+        550500,
+        197570,
+        550920
+      ]
+    },
+    {
+      "key": "seoul_station_north",
+      "title": "서울역 북측동 (롯데마트 서울역점)",
+      "osm": [
+        "relation/7307085-3"
+      ],
+      "model": "station",
+      "category": "retail",
+      "class": "B",
+      "rename": true,
+      "style": "retail_box",
+      "tint": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "floors": 3,
+      "floors_source": "survey_2018",
+      "height": 19.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "서울역 복합역사 OSM relation/7307085 (외곽 고리 3개, 용산구 동자동 한강대로 405). 층수는 서울시 2018 건물 조사(OA-15944) 같은 자리의 기록. 높이는 층수로 환산한 추정(선로 위 바닥 9 m + 층고) — 북쪽 고리 17,042 ㎡, 조사 '롯데마트한화역사' 3층 10,470 ㎡",
+        "estimates": "입면·색, 선로 위 바닥 높이"
+      }
+    },
+    {
+      "key": "seoul_station_link",
+      "title": "서울역 본관–북측동 연결부",
+      "osm": [
+        "way/331947860",
+        "way/331947862"
+      ],
+      "model": "station",
+      "category": "public",
+      "class": "B",
+      "rename": true,
+      "style": "tower_glass_blue",
+      "tint": [
+        0.58,
+        0.72,
+        0.82
+      ],
+      "floors": 2,
+      "floors_source": "landmark_estimate",
+      "height": 19.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "OSM building=yes, layer=1 띠 도형 2개(19 × 5 m)가 본관과 북측동 사이 틈에 있다",
+        "estimates": "선로 위 연결부로 보고 북측동 높이까지 세움. 자동 대조가 붙인 대장 행(파출소 1–2층)은 다른 건물의 것으로 보여 쓰지 않음"
+      }
+    },
+    {
+      "key": "seoul_station_roofs",
+      "title": "서울역 광장 쪽 지붕",
+      "osm": [
+        "way/1093338146",
+        "way/1093338147"
+      ],
+      "category": "canopy",
+      "class": "C",
+      "rename": true,
+      "style": "canopy",
+      "tint": [
+        0.8,
+        0.82,
+        0.84
+      ],
+      "floors": 1,
+      "floors_source": "landmark_estimate",
+      "height": 8.0,
+      "height_source": "landmark_estimate",
+      "reference": {
+        "data": "OSM building=roof (layer 1, 2): 본관 북동 모서리의 원형 지붕과 작은 지붕",
+        "estimates": "기둥 위 지붕 판, 높이 8 m는 추정. 자동 대조가 붙인 대장 행(운전보안시설 2층 16.7 m)은 다른 건물의 것으로 보여 쓰지 않음"
+      }
+    }
+  ],
+  "landmark_note": "Landmarks are tied to OSM ids or names. Position and footprint are the mapped ones; floors and height come from the register or OSM where recorded. 'class' is the fidelity class of the brief (A dedicated model of a city symbol, B dedicated model or corrected values, C look only). Shapes of the dedicated models (sbg/landmarks_junggu.py) beyond the cited values, facade styles and colours are set from general knowledge of the building's appearance (unverified, not a reproduction).",
+  "blender_views": {
+    "junggu_overview": [
+      null,
+      [
+        1500,
+        2400,
+        4300
+      ],
+      [
+        1500,
+        40,
+        700
+      ]
+    ],
+    "sogong_cityhall": [
+      "sogong",
+      [
+        -90,
+        95,
+        330
+      ],
+      [
+        94,
+        30,
+        100
+      ]
+    ],
+    "myeongdong": [
+      "myeongdong",
+      [
+        1150,
+        330,
+        1150
+      ],
+      [
+        700,
+        30,
+        560
+      ]
+    ],
+    "euljiro": [
+      "euljiro",
+      [
+        1900,
+        300,
+        560
+      ],
+      [
+        1500,
+        20,
+        -50
+      ]
+    ],
+    "euljiro_alley": [
+      "euljiro",
+      [
+        1420,
+        70,
+        160
+      ],
+      [
+        1320,
+        20,
+        60
+      ]
+    ],
+    "namdaemun_market": [
+      "namdaemun",
+      [
+        330,
+        220,
+        1180
+      ],
+      [
+        40,
+        30,
+        880
+      ]
+    ],
+    "seoul_station": [
+      "station",
+      [
+        -900,
+        170,
+        1650
+      ],
+      [
+        -590,
+        25,
+        1380
+      ]
+    ],
+    "ddp": [
+      "ddp",
+      [
+        3150,
+        230,
+        420
+      ],
+      [
+        2850,
+        15,
+        60
+      ]
+    ],
+    "ddp_top": [
+      "ddp",
+      [
+        2850,
+        520,
+        200
+      ],
+      [
+        2850,
+        0,
+        60
+      ]
+    ],
+    "namsan_tower": [
+      "namsan",
+      [
+        1500,
+        420,
+        1250
+      ],
+      [
+        957,
+        330,
+        1813
+      ]
+    ],
+    "jangchung": [
+      "jangchung",
+      [
+        2850,
+        170,
+        1300
+      ],
+      [
+        2600,
+        50,
+        1040
+      ]
+    ],
+    "sindang": [
+      "sindang",
+      [
+        3950,
+        260,
+        420
+      ],
+      [
+        3600,
+        20,
+        60
+      ]
+    ],
+    "yaksu_slope": [
+      "yaksu",
+      [
+        3400,
+        330,
+        1600
+      ],
+      [
+        3050,
+        70,
+        1150
+      ]
+    ],
+    "post_tower": [
+      "myeongdong",
+      [
+        180,
+        210,
+        930
+      ],
+      [
+        424,
+        45,
+        656
+      ]
+    ],
+    "seoul_station_plaza": [
+      "station",
+      [
+        -250,
+        75,
+        1600
+      ],
+      [
+        -500,
+        30,
+        1470
+      ]
+    ],
+    "seoul_station_tracks": [
+      "station",
+      [
+        -600,
+        70,
+        2000
+      ],
+      [
+        -590,
+        25,
+        1500
+      ]
+    ]
+  },
+  "exclude": {
+    "JG-C3158344": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). 청계천, CLSM 영상 판독 도형",
+    "JG-C3158353": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). 청계천 69 %, CLSM 영상 판독 도형",
+    "JG-C333473": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). way/1274767482 72 %, CLSM 영상 판독 도형",
+    "JG-S13076": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). way/1274767482, 2018 조사 추정 사각형",
+    "JG-S13077": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). way/1274767482, 2018 조사 추정 사각형",
+    "JG-S19647": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). 청계천, 2018 조사 추정 사각형",
+    "JG-S19648": "수면 위에 선 추정 외곽: 지형이 쓰는 수면 도형 안 (검증 in_water). 청계천, 2018 조사 추정 사각형",
+    "JG-S25558": "구 경계 밖에 놓인 2018 조사 추정 사각형 (검증 outside_district)",
+    "JG-W305453132": "밀레니엄 힐튼 서울(2022-12 영업 종료): 2025년부터 해체 공사 중이고 2026년 하반기 철거 완료 목표로 보도됨. 현재 도시 레이어에서 제외 (OSM 도형과 2018 조사의 20층은 철거 전 모습). 부지는 재개발 공사장",
+    "JG-W1559930374": "을지로4가 OSM way/1559930374: 이름·층수 없이 height=166 태그만 있고 대장 행이 없다(2018 조사에는 그 자리에 1층 건물 12동). 준공 여부와 높이를 확인하지 못해 제외 — 확인되면 이 항목을 지우면 된다",
+    "JG-C3154497": "서울역 본관과 북측동 사이 7 m 틈의 CLSM 판독 조각(31 ㎡)에 철도청청사 대장 행(8층)이 붙어 역사 지붕 위로 7 m 솟았다"
+  },
+  "exclude_note": "building_id -> 사유. 검증이나 조사에서 틀린 것으로 드러난 도형을 DB에 넣지 않는다 (scripts/build_building_db.py). 목록은 문서 VALIDATION.md에도 있다.",
+  "station": {
+    "file": "data/raw/buildings/osm/junggu_station_map.osm",
+    "relation": 7307085,
+    "bounds": [
+      197280,
+      549950,
+      197570,
+      550920
+    ],
+    "deck_clear_m": 9.0,
+    "platform_height_m": 1.05,
+    "canopy_height_m": 4.4,
+    "column_spacing_m": 16.0,
+    "note": "서울역 (sbg/landmarks_junggu.py station): the complex stands over the platforms (OSM: tracks under it are covered=yes). Platform outlines and track lines are OSM data; the height of the over-track floor above the rails (deck_clear_m), the columns, platform canopies outside the building and all colours are assumptions. Each block with 'rail' draws the platforms and tracks inside its own box [E0, N0, E1, N1], split at the tile line."
+  }
+}
