@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -188,7 +188,7 @@ for (const name of Object.keys(VIEWS)) {
 }
 go(params.get('view') || '도심·남산');
 
-const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(), baseUrl: '../output/glb/' });
+const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(), baseUrl: 'https://huggingface.coglb/' });
 window.terrain = terrain;                      // for inspection from the console
 window.viewer = { renderer, scene, camera, controls, go };
 
@@ -208,14 +208,14 @@ if (at) {
 
 // Roads: ?roads=glb_site_ramp shows one test site instead of the whole city
 let roads = null;
-SeoulRoads.load({ scene, loader: new GLTFLoader(), baseUrl: '../output/roads/' + (new URLSearchParams(location.search).get('roads') || 'glb') + '/' })
+SeoulRoads.load({ scene, loader: new GLTFLoader(), baseUrl: 'https://huggingface.coroads/' + (new URLSearchParams(location.search).get('roads') || 'glb') + '/' })
   .then((r) => { roads = r; window.roads = r; }).catch((e) => console.warn('no road tiles:', e.message));
 
 // District (gu) outlines and names, draped on the terrain. Toggle with the button.
 const districts = new THREE.Group();
 districts.visible = new URLSearchParams(location.search).has('districts');
 scene.add(districts);
-fetch('../output/glb/' + terrain.manifest.districts).then((r) => r.json()).then((list) => {
+fetch('https://huggingface.coglb/' + terrain.manifest.districts).then((r) => r.json()).then((list) => {
   const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false });
   for (const d of list) {
     for (const ring of d.rings) {
@@ -250,7 +250,7 @@ function flyTo(site) {
   const r = Math.max(x1 - x0, z1 - z0, 60), y = site.anchor_world[1];
   camera.position.set(cx + r * 0.55, y + r * 0.75, cz + r * 0.95); controls.target.set(cx, y, cz); controls.update();
 }
-SeoulHeritage.load({ scene, GLTFLoader, baseUrl: '../output/heritage/' }).then((h) => {
+SeoulHeritage.load({ scene, GLTFLoader, baseUrl: 'https://huggingface.coheritage/' }).then((h) => {
   heritage = h; window.heritage = h;
   const list = document.getElementById('sitelist'); list.textContent = '';
   const sorted = [...h.sites()].sort((a, b) => (a.category + a.name).localeCompare(b.category + b.name, 'ko'));
@@ -291,17 +291,17 @@ function skyEnvMap() {
   return _skyEnv;
 }
 const BUILDING_LAYERS = [
-  ['강남구', '../output/buildings/'],
-  ['잠실권역', '../output/buildings_jamsil/'],
-  ['서초구', '../output/buildings_seocho/'],
-  ['종로구', '../output/buildings_jongno/'],
-  ['중구', '../output/buildings_junggu/'],
-  ['용산구', '../output/buildings_yongsan/'],
-  ['영등포구', '../output/buildings_yeongdeungpo/'],
-  ['구로구', '../output/buildings_guro/'],
-  ['구로구 철도', '../output/rail_guro/'],
-  ['금천구', '../output/buildings_geumcheon/'],
-  ['금천구 철도·유적·산림', '../output/scene_geumcheon/'],   // not buildings: the same tile format (sbg/scene_geumcheon.py)
+  ['강남구', 'https://huggingface.cobuildings/'],
+  ['잠실권역', 'https://huggingface.cobuildings_jamsil/'],
+  ['서초구', 'https://huggingface.cobuildings_seocho/'],
+  ['종로구', 'https://huggingface.cobuildings_jongno/'],
+  ['중구', 'https://huggingface.cobuildings_junggu/'],
+  ['용산구', 'https://huggingface.cobuildings_yongsan/'],
+  ['영등포구', 'https://huggingface.cobuildings_yeongdeungpo/'],
+  ['구로구', 'https://huggingface.cobuildings_guro/'],
+  ['구로구 철도', 'https://huggingface.corail_guro/'],
+  ['금천구', 'https://huggingface.cobuildings_geumcheon/'],
+  ['금천구 철도·유적·산림', 'https://huggingface.coscene_geumcheon/'],   // not buildings: the same tile format (sbg/scene_geumcheon.py)
 ];
 const buildingLayers = [];
 let buildings = null;                           // the first layer that loaded (kept for the console)
@@ -639,3 +639,4 @@ renderer.setAnimationLoop(() => {
 </script>
 </body>
 </html>
+
