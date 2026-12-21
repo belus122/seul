@@ -188,7 +188,7 @@ for (const name of Object.keys(VIEWS)) {
 }
 go(params.get('view') || '도심·남산');
 
-const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(), baseUrl: 'https://huggingface.coglb/' });
+const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(),  baseUrl: 'https://huggingface.co' });
 window.terrain = terrain;                      // for inspection from the console
 window.viewer = { renderer, scene, camera, controls, go };
 
@@ -208,7 +208,7 @@ if (at) {
 
 // Roads: ?roads=glb_site_ramp shows one test site instead of the whole city
 let roads = null;
-SeoulRoads.load({ scene, loader: new GLTFLoader(), baseUrl: 'https://huggingface.coroads/' + (new URLSearchParams(location.search).get('roads') || 'glb') + '/' })
+SeoulRoads.load({ scene, loader: new GLTFLoader(), baseUrl: 'https://huggingface.co' + (new URLSearchParams(location.search).get('roads') || 'glb') + '/' })
   .then((r) => { roads = r; window.roads = r; }).catch((e) => console.warn('no road tiles:', e.message));
 
 // District (gu) outlines and names, draped on the terrain. Toggle with the button.
@@ -250,7 +250,7 @@ function flyTo(site) {
   const r = Math.max(x1 - x0, z1 - z0, 60), y = site.anchor_world[1];
   camera.position.set(cx + r * 0.55, y + r * 0.75, cz + r * 0.95); controls.target.set(cx, y, cz); controls.update();
 }
-SeoulHeritage.load({ scene, GLTFLoader, baseUrl: 'https://huggingface.coheritage/' }).then((h) => {
+SeoulHeritage.load({ scene, GLTFLoader, baseUrl: 'https://huggingface.co' }).then((h) => {
   heritage = h; window.heritage = h;
   const list = document.getElementById('sitelist'); list.textContent = '';
   const sorted = [...h.sites()].sort((a, b) => (a.category + a.name).localeCompare(b.category + b.name, 'ko'));
