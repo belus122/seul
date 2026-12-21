@@ -190,7 +190,7 @@ go(params.get('view') || '도심·남산');
 
 
 
-const HF_BASE = 'https://huggingface.co' + '/datasets/aaa1231dfas/aaa/resolve/main/';
+const HF_BASE = 'https://huggingface.co/datasets/aaa1231dfas/aaa/resolve/main/';
 
 const terrain = await SeoulTerrain.load({ scene, loader: new GLTFLoader(), baseUrl: HF_BASE + 'glb/' });
 window.terrain = terrain;                      // for inspection from the console
